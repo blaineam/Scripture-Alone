@@ -34,8 +34,8 @@ class NotesFlowsTest : AppTest() {
     private fun newNote(title: String) {
         tapDesc(verse1)
         tapDesc("Add Note")
-        assertShown("the editor's passages", text("Passages"))
-        assertShown("John 1:1 attached", text("John 1:1"))
+        assertShown("the editor's passages") { text("Passages") }
+        assertShown("John 1:1 attached") { text("John 1:1") }
         typeInto(0, title)
         // The editor keeps what is typed as it goes; Back closes it.
         tapDesc("Back", substring = false)
@@ -52,11 +52,11 @@ class NotesFlowsTest : AppTest() {
         openNotes()
         waitFor("the note in the list") { text("In the beginning", substring = false).exists() }
         tapText("This Chapter")
-        assertShown("in this chapter's notes", text("In the beginning", substring = false))
+        assertShown("in this chapter's notes") { text("In the beginning", substring = false) }
         tapText("In the beginning", substring = false)
         tapDesc("More")
         tapText("Delete Note")
-        assertShown("deleting asks first", text("Delete this note?"))
+        assertShown("deleting asks first") { text("Delete this note?") }
         // The menu's Delete Note, then the dialog's.
         val confirm = text("Delete Note", substring = false)
         confirm[confirm.fetchSemanticsNodes().size - 1].activate()
@@ -69,24 +69,24 @@ class NotesFlowsTest : AppTest() {
         openNotes()
         tapDesc("Export")
         tapText("Export All Notes…")
-        assertShown("the export sheet", text("Include Verse Text"))
+        assertShown("the export sheet") { text("Include Verse Text") }
         // Plain text: Robolectric's PdfDocument can't write pages ("document is closed!"); the PDF is
         // proven on the emulator (NotesPdfRendererTest) and its layout on the JVM (NotesPdfDocumentTest).
         tapText("Plain Text")
         tapText("Prepare Export")
         waitFor("the export to be ready") { text("Share…").exists() || text("Ready").exists() }
-        assertShown("Save to Files", text("Save to Files…"))
+        assertShown("Save to Files") { text("Save to Files…") }
     }
 
     @Test fun keepsakeAndExportOffersAKeepsake() {
         launch()
         tapDesc("Appearance", substring = false)
         tapText("Keepsake & Export")
-        assertShown("the keepsake settings", text("Your Keepsake Bible"))
+        assertShown("the keepsake settings") { text("Your Keepsake Bible") }
         tapText("Create a Keepsake")
-        assertShown("what a keepsake is", text("A Keepsake Bible is a copy"))
+        assertShown("what a keepsake is") { text("A Keepsake Bible is a copy") }
         tapText("Protect with a Passphrase")
-        assertShown("the passphrase", text("Passphrase"))
+        assertShown("the passphrase") { text("Passphrase") }
     }
 
     @Test fun notesPastedFromAnotherAppArePreviewedThenAdded() {
@@ -94,7 +94,7 @@ class NotesFlowsTest : AppTest() {
         tapDesc("Appearance", substring = false)
         tapText("Keepsake & Export")
         tapText("Bring Notes From Another App…")
-        assertShown("the import sheet", text("Bring Your Notes"))
+        assertShown("the import sheet") { text("Bring Your Notes") }
         tapText("Paste Notes From Any App…")
         typeInto(0, "John 3:16 — the whole gospel in one verse\n\nRomans 8:28 — all things work together")
         tapText("Read", substring = false)
@@ -108,13 +108,13 @@ class NotesFlowsTest : AppTest() {
         tapDesc("Go to passage")
         tapText("See All")
         waitFor("the Topics directory") { desc("Search topics").exists() }
-        assertShown("the life topics, by kind", text("WORRY & HARD FEELINGS"))
+        assertShown("the life topics, by kind") { text("WORRY & HARD FEELINGS") }
         val fields = rule.onAllNodes(hasSetTextAction())
         fields[fields.fetchSemanticsNodes().size - 1].performTextInput("Abraham")
         settle()
         val result = hasText("Abraham", substring = false) and !hasSetTextAction()
         waitFor("Nave's topic Abraham") { rule.onAllNodes(result).fetchSemanticsNodes().isNotEmpty() }
-        assertShown("under Nave's", text("NAVE’S TOPICAL BIBLE"))
+        assertShown("under Nave's") { text("NAVE’S TOPICAL BIBLE") }
         rule.onAllNodes(result).onFirst().activate()
         waitFor("Abraham's passages") { text("Genesis").exists() || text("Gen ").exists() }
         back()

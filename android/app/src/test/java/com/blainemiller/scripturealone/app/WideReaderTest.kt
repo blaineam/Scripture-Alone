@@ -26,9 +26,9 @@ class WideReaderTest : AppTest() {
     fun aTabletReadsInSpreadsAndTheArrowsTurnThem() {
         launch()
         assertTrue("a wide window sets the chapter in columns", columns())
-        assertShown("the arrows turn pages", desc("Next Page", substring = false))
+        assertShown("the arrows turn pages") { desc("Next Page", substring = false) }
         assertFalse("on the first spread there is no previous page", desc("Previous Page", substring = false).exists())
-        assertShown("on the first spread, back is the previous chapter", desc("Previous Chapter", substring = false))
+        assertShown("on the first spread, back is the previous chapter") { desc("Previous Chapter", substring = false) }
 
         // Turn to the last spread: the next arrow then names the chapter.
         var turns = 0
@@ -38,14 +38,14 @@ class WideReaderTest : AppTest() {
             turns++
         }
         assertTrue("John 1 runs to more than one spread", turns > 0)
-        assertShown("past the first spread, a previous page", desc("Previous Page", substring = false))
-        assertShown("on the last spread the arrow is the next chapter", desc("Next Chapter", substring = false))
-        assertShown("still John 1", desc("currently John 1"))
+        assertShown("past the first spread, a previous page") { desc("Previous Page", substring = false) }
+        assertShown("on the last spread the arrow is the next chapter") { desc("Next Chapter", substring = false) }
+        assertShown("still John 1") { desc("currently John 1") }
 
         tapDesc("Next Chapter", substring = false)
         settle(1_000)
-        assertShown("John 2", desc("currently John 2"))
-        assertShown("John 2 opens at its first spread", desc("Next Page", substring = false))
+        assertShown("John 2") { desc("currently John 2") }
+        assertShown("John 2 opens at its first spread") { desc("Next Page", substring = false) }
         assertFalse(desc("Previous Page", substring = false).exists())
     }
 
@@ -53,7 +53,7 @@ class WideReaderTest : AppTest() {
     fun aPhoneHeldSidewaysReadsInColumns() {
         launch()
         assertTrue("a phone on its side sets the chapter in columns", columns())
-        assertShown("John 1:1", desc("Verse 1. In the beginning was the Word"))
+        assertShown("John 1:1") { desc("Verse 1. In the beginning was the Word") }
     }
 
     @Test @Config(qualifiers = "w1280dp-h800dp-land-xhdpi")
@@ -66,13 +66,13 @@ class WideReaderTest : AppTest() {
         assertFalse("the scrolling reader", columns())
         assertFalse(desc("Next Page", substring = false).exists())
         tapDesc("Next Chapter", substring = false)
-        assertShown("John 2", desc("currently John 2"))
+        assertShown("John 2") { desc("currently John 2") }
     }
 
     @Test @Config(qualifiers = "w411dp-h891dp-xxhdpi")
     fun aPhoneUprightScrolls() {
         launch()
         assertFalse("a phone held upright reads in one scrolling column", columns())
-        assertShown("the arrows change chapters", desc("Next Chapter", substring = false))
+        assertShown("the arrows change chapters") { desc("Next Chapter", substring = false) }
     }
 }

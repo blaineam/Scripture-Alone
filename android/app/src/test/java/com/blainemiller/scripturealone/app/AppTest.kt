@@ -136,14 +136,16 @@ abstract class AppTest {
     /**
      * [what] is on screen — or comes within a few seconds: chapters, the library and search load on
      * their own threads, and a loaded machine (a full suite beside a simulator) is slower to answer.
+     * [query] runs again for every look: a collection keeps the node ids of its first fetch, so one that
+     * came up empty stays empty.
      */
-    protected fun assertShown(what: String, nodes: SemanticsNodeInteractionCollection) {
+    protected fun assertShown(what: String, query: () -> SemanticsNodeInteractionCollection) {
         val end = System.currentTimeMillis() + 20_000
-        while (!nodes.exists() && System.currentTimeMillis() < end) {
+        while (!query().exists() && System.currentTimeMillis() < end) {
             Thread.sleep(50)
             settle(400)
         }
-        assertTrue("$what is not on screen. On screen:\n${screen()}", nodes.exists())
+        assertTrue("$what is not on screen. On screen:\n${screen()}", query().exists())
     }
 
     /** What TalkBack would find on screen: every node's text and description, for a failure's message. */

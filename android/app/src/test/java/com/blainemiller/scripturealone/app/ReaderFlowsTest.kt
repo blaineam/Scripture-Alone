@@ -34,19 +34,19 @@ class ReaderFlowsTest : AppTest() {
 
     @Test fun theReaderOpensJohnOneAndTheArrowsTurnChapters() {
         launch()
-        assertShown("John 1:1", desc(verse1))
-        assertShown("the John 1 heading", desc("John 1", substring = false))
+        assertShown("John 1:1") { desc(verse1) }
+        assertShown("the John 1 heading") { desc("John 1", substring = false) }
         tapDesc("Next Chapter")
-        assertShown("John 2", desc("John 2", substring = false))
-        assertShown("the go-to button naming John 2", desc("currently John 2"))
+        assertShown("John 2") { desc("John 2", substring = false) }
+        assertShown("the go-to button naming John 2") { desc("currently John 2") }
         tapDesc("Previous Chapter")
-        assertShown("John 1 again", desc(verse1))
+        assertShown("John 1 again") { desc(verse1) }
     }
 
     @Test fun aSelectedVerseIsHighlightedFavoritedAndListedInNotes() {
         launch()
         tapDesc(verse1)
-        assertShown("the selection bar", desc("Clear Selection"))
+        assertShown("the selection bar") { desc("Clear Selection") }
         // Selected, the verse is underlined (dotted), not filled.
         val selected = yellowPixels(verse1)
         tapDesc("Highlight Yellow")
@@ -99,12 +99,12 @@ class ReaderFlowsTest : AppTest() {
         tapDesc(verse1)
         tapDesc("Share", substring = false)
         tapText("Share Image…")
-        assertShown("the designer's styles", text("Styles"))
-        assertShown("the preview", desc("Preview:"))
+        assertShown("the designer's styles") { text("Styles") }
+        assertShown("the preview") { desc("Preview:") }
         // A style, then Customize: the fine controls.
         tapText("Customize")
-        assertShown("the background choices", text("Background"))
-        assertShown("the text colour choices", text("Text Color"))
+        assertShown("the background choices") { text("Background") }
+        assertShown("the text colour choices") { text("Text Color") }
         tapText("Textured")
         // Ctrl+S saves, as the Save to Photos button does — and isn't passed on as a typed "s".
         val down = KeyEvent(0, 0, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_S, 0, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON)
@@ -133,6 +133,6 @@ class ReaderFlowsTest : AppTest() {
             skipWelcome = true,
         )
         settle(3_000)
-        assertShown("Romans 8", desc("currently Romans 8"))
+        assertShown("Romans 8") { desc("currently Romans 8") }
     }
 }

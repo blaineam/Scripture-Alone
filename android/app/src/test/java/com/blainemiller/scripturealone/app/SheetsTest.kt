@@ -30,10 +30,10 @@ class SheetsTest : AppTest() {
         launch()
         tapDesc("Go to passage")
         tapDesc("Genesis", substring = false)
-        assertShown("Genesis's chapters", desc("Genesis chapter 50"))
+        assertShown("Genesis's chapters") { desc("Genesis chapter 50") }
         tapDesc("Genesis chapter 3")
-        assertShown("Genesis 3", desc("currently Genesis 3"))
-        assertShown("its heading", text("The Serpent’s Deception"))
+        assertShown("Genesis 3") { desc("currently Genesis 3") }
+        assertShown("its heading") { text("The Serpent’s Deception") }
     }
 
     @Test fun goToATypedReference() {
@@ -56,7 +56,7 @@ class SheetsTest : AppTest() {
         launch()
         tapDesc("Go to passage")
         tapText("Anxiety & Worry")
-        assertShown("the topic's promise", text("tomorrow feels heavy"))
+        assertShown("the topic's promise") { text("tomorrow feels heavy") }
         tapText("Philippians 4:6–7")
         waitFor("Philippians 4 to open") { desc("currently Philippians 4").exists() }
     }
@@ -64,11 +64,11 @@ class SheetsTest : AppTest() {
     @Test fun studyShowsCrossReferencesAndContext() {
         launch()
         tapDesc("Study", substring = false)
-        assertShown("Study opens on John 1:1", text("John 1:1"))
+        assertShown("Study opens on John 1:1") { text("John 1:1") }
         tapText("References")
         waitFor("cross references ranked by readers") { text("references, ranked").exists() }
         tapText("Context")
-        assertShown("the context tabs", text("Overview"))
+        assertShown("the context tabs") { text("Overview") }
         tapText("Map")
         tapText("Timeline")
         tapText("Charts")
@@ -87,8 +87,8 @@ class SheetsTest : AppTest() {
         waitFor("the KJV to open") { desc("Translation, KJV").exists() }
         tapDesc("Translation,")
         tapText("Manage Translations")
-        assertShown("the included Bibles", text("INCLUDED"))
-        assertShown("adding one", text("Browse Free Translations…"))
+        assertShown("the included Bibles") { text("INCLUDED") }
+        assertShown("adding one") { text("Browse Free Translations…") }
         tapText("Done", substring = false)
         tapDesc("Translation,")
         tapText("Compare Translations")
@@ -123,8 +123,8 @@ class SheetsTest : AppTest() {
         tapText("Verse Numbers")
         tapText("Section Headings")
         tapText("Footnotes")
-        assertShown("About This Translation", text("American Standard Version"))
+        assertShown("About This Translation") { text("American Standard Version") }
         back()
-        assertShown("the reader, still John 1", desc("currently John 1"))
+        assertShown("the reader, still John 1") { desc("currently John 1") }
     }
 }
