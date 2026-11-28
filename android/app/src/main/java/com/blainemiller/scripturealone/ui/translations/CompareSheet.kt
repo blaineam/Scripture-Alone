@@ -141,18 +141,18 @@ fun CompareSheet(reader: ReaderViewModel, palette: ReaderPalette, onClose: () ->
             modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp),
         )
         Box(Modifier.fillMaxWidth().height(0.5.dp).background(SheetColors.separator(palette)))
+        // One read of the state: the list's content is built later, by the lazy layout, and by then a
+        // new load may have put Loading back — so it is handed the rows, never the state.
+        val current = state
         when {
             other == null -> ContentUnavailable(Icons.Rounded.ViewColumn, stringResource(R.string.translations_compare_empty_title), stringResource(R.string.translations_compare_empty_message), palette, Modifier.padding(top = 40.dp))
-            state is Comparison.Failed -> ContentUnavailable(
-                Icons.Rounded.ErrorOutline, stringResource(R.string.translations_compare_failed_title), (state as Comparison.Failed).message, palette, Modifier.padding(top = 40.dp),
+            current is Comparison.Failed -> ContentUnavailable(
+                Icons.Rounded.ErrorOutline, stringResource(R.string.translations_compare_failed_title), current.message, palette, Modifier.padding(top = 40.dp),
             )
-            state is Comparison.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = palette.secondary, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
-            }
-            else -> {
+            current is Comparison.Rows -> {
                 val size = reader.fontSize * 0.82f
                 LazyColumn(Modifier.fillMaxSize()) {
-                    items((state as Comparison.Rows).rows, key = { it.key }) { row ->
+                    items(current.rows, key = { it.key }) { row ->
                         Row(
                             Modifier.fillMaxWidth()
                                 .background(if (row.isOneSided) palette.accent.copy(alpha = 0.07f) else androidx.compose.ui.graphics.Color.Transparent)
@@ -173,6 +173,9 @@ fun CompareSheet(reader: ReaderViewModel, palette: ReaderPalette, onClose: () ->
                     }
                     item { Spacer(Modifier.height(48.dp)) }
                 }
+            }
+            else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = palette.secondary, strokeWidth = 2.dp, modifier = Modifier.size(26.dp))
             }
         }
     }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Compare Translations no longer closes the app when what it is comparing changes.** With verses on screen, choosing
+  another translation starts a new load, and the list could be rebuilt before the screen had caught up, ending the app.
+  The list is now handed the verses it was drawn with. Android only.
+
 - **A library kept in memory is never mirrored to iCloud.** When the app cannot open its library on disk it keeps one in
   memory so the Bible stays readable. That store still got an iCloud mirror, which fails without an iCloud account and
   closes the store under it; the next save then ended the app ("No eligible connection available"). The same thing broke
