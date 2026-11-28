@@ -53,5 +53,5 @@ Vos surlignages, notes et favoris restent sur votre appareil : ni serveur, ni co
 Conçue pour aider à étudier la Parole de Dieu et à se rapprocher du Christ.
 
 ## release_notes
-1.4.3 — Corrige un plantage de l’écran de comparaison des traductions qui pouvait fermer l’app, par exemple en passant à une autre traduction.
+1.4.3 — Corrige un plantage de l’écran de comparaison des traductions qui pouvait fermer l’app, par exemple en passant à une autre traduction. Corrige aussi un plantage rare à l’ouverture de l’app.
 

@@ -73,7 +73,7 @@ https://wemiller.com/apps/scripture-alone/
 https://wemiller.com/privacy/
 
 ## release_notes
-1.4.3 — Fixes a crash on the Compare Translations screen that could close the app, for example when switching to another translation.
+1.4.3 — Fixes a crash on the Compare Translations screen that could close the app, for example when switching to another translation. Also fixes a rare crash while the app was opening.
 
 ## data_safety
 <!-- Play Console → App content → Data safety -->

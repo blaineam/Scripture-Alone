@@ -53,5 +53,5 @@ As suas marcações, notas e favoritos ficam no seu aparelho. Não há servidor 
 Feito para ajudar as pessoas a estudar a Palavra de Deus e a se aproximar de Cristo.
 
 ## release_notes
-1.4.3 — Corrige uma falha na tela de comparação de traduções que podia fechar o app, por exemplo ao trocar de tradução.
+1.4.3 — Corrige uma falha na tela de comparação de traduções que podia fechar o app, por exemplo ao trocar de tradução. Também corrige uma falha rara ao abrir o app.
 

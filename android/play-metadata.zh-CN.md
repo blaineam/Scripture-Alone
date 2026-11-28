@@ -55,5 +55,5 @@
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.3 — 修复了“对照译本”界面中应用可能闪退的问题（例如在切换到另一个译本时）。
+1.4.3 — 修复了“对照译本”界面中应用可能闪退的问题（例如在切换到另一个译本时）。还修复了打开应用时偶尔闪退的问题。
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **The app can no longer crash while opening because a chapter loaded very quickly.** The first load starts while the
+  reader is still being set up. When its reads finished at once, the rest ran before some of the reader's own state
+  existed, ending the app. Startup now runs after all of it is in place. Android only.
+
 - **Compare Translations no longer closes the app when what it is comparing changes.** With verses on screen, choosing
   another translation starts a new load, and the list could be rebuilt before the screen had caught up, ending the app.
   The list is now handed the verses it was drawn with. Android only.

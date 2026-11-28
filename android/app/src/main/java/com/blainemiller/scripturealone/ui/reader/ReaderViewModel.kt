@@ -49,6 +49,7 @@ import com.blainemiller.scripturealone.data.sabible.ChapterRef
 import com.blainemiller.scripturealone.data.search.SearchHit
 import com.blainemiller.scripturealone.data.search.VerseSearch
 import com.blainemiller.scripturealone.data.translations.TranslationLibrary
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -71,7 +72,11 @@ import kotlin.reflect.KProperty
  * position, translation, appearance and the two recents lists persist through [ReaderPrefs] under the
  * iOS key names, and are restored before the first frame.
  */
-class ReaderViewModel(application: Application) : AndroidViewModel(application) {
+class ReaderViewModel @JvmOverloads constructor(
+    application: Application,
+    /** Where [load] reads. A test passes one that runs inline, so a load never suspends. */
+    private val loadDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : AndroidViewModel(application) {
 
     private val prefs = ReaderPrefs(application.readerDataStore)
     private val saved: ReaderSettings = prefs.load()
@@ -197,36 +202,6 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
     var shareStyle by persisted(ShareStyle.from(saved)) { p, v -> v.save(p) }
 
     private var loading: Job? = null
-
-    init {
-        // The saved position is a KJV key: the first load lands on the verse the translation calls it.
-        load(anchor = saved.position?.key)
-        firstLaunchBible?.let { preferred ->
-            if (preferred == translationId) {
-                // Here already (a debug build carries every pack): the choice is made, and kept.
-                prefs.write { it[ReaderKeys.TRANSLATION] = preferred }
-            } else {
-                // Fetched while the ASV is read; the reader switches when it lands (or retries).
-                selectTranslation(preferred)
-            }
-        }
-        viewModelScope.launch {
-            // Reading the online copy of what is now imported, or API.Bible's NASB in a build that
-            // carries a licensed one: carry on in that one.
-            TranslationLibrary.state.collect {
-                (TranslationLibrary.importedReplacing(translationId) ?: TranslationLibrary.licensedReplacing(translationId))
-                    ?.let(::selectTranslation)
-            }
-        }
-        awaitedTranslation?.let { awaited ->
-            viewModelScope.launch {
-                // A pack is listed from the start (and fetched by selecting it); an online translation
-                // is listed once its key is restored.
-                TranslationLibrary.state.first { awaitedTranslation != awaited || awaited in BundledTranslations.ids }
-                if (awaitedTranslation == awaited) selectTranslation(awaited)
-            }
-        }
-    }
 
     // Navigation — `show`, `go(to:)`, `next`, `previous` in ReaderModel.swift.
 
@@ -435,7 +410,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
         loading = viewModelScope.launch {
             // The source first — its numbering and language decide which chapter to read and what to
             // call its books — then the chapter.
-            val opened = withContext(Dispatchers.IO) {
+            val opened = withContext(loadDispatcher) {
                 runCatching {
                     val source = BundledTranslations.source(getApplication(), id)
                     Triple(source, source.numbering, source.info.language)
@@ -453,7 +428,7 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
             }
             val ref = location
             var searchable = true
-            val result = withContext(Dispatchers.IO) {
+            val result = withContext(loadDispatcher) {
                 runCatching {
                     val source = opened.getOrThrow().first
                     searchable = source.isSearchable
@@ -1055,6 +1030,39 @@ class ReaderViewModel(application: Application) : AndroidViewModel(application) 
 
     /** The translations the switcher lists — see [menuTranslations]. */
     fun translationChoices(): List<String> = menuTranslations(translationId)
+
+    // Startup. Keep this below every property: [load] and [selectTranslation] launch on
+    // `Dispatchers.Main.immediate`, and a read that finishes before the caller suspends runs the rest
+    // of the load here, inside the constructor, where a property declared further down is still null.
+    init {
+        // The saved position is a KJV key: the first load lands on the verse the translation calls it.
+        load(anchor = saved.position?.key)
+        firstLaunchBible?.let { preferred ->
+            if (preferred == translationId) {
+                // Here already (a debug build carries every pack): the choice is made, and kept.
+                prefs.write { it[ReaderKeys.TRANSLATION] = preferred }
+            } else {
+                // Fetched while the ASV is read; the reader switches when it lands (or retries).
+                selectTranslation(preferred)
+            }
+        }
+        viewModelScope.launch {
+            // Reading the online copy of what is now imported, or API.Bible's NASB in a build that
+            // carries a licensed one: carry on in that one.
+            TranslationLibrary.state.collect {
+                (TranslationLibrary.importedReplacing(translationId) ?: TranslationLibrary.licensedReplacing(translationId))
+                    ?.let(::selectTranslation)
+            }
+        }
+        awaitedTranslation?.let { awaited ->
+            viewModelScope.launch {
+                // A pack is listed from the start (and fetched by selecting it); an online translation
+                // is listed once its key is restored.
+                TranslationLibrary.state.first { awaitedTranslation != awaited || awaited in BundledTranslations.ids }
+                if (awaitedTranslation == awaited) selectTranslation(awaited)
+            }
+        }
+    }
 
     private companion object {
         /** The device's languages, most preferred first, as BCP 47 tags. */

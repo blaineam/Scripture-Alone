@@ -55,5 +55,5 @@ DRM フリーの ePub、テキストレイヤーのある聖書 PDF、USFM フ�
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.3 — 翻訳の比較画面で、別の翻訳に切り替えたときなどにアプリが終了することがある問題を修正しました。
+1.4.3 — 翻訳の比較画面で、別の翻訳に切り替えたときなどにアプリが終了することがある問題を修正しました。また、アプリの起動中にまれに終了することがある問題も修正しました。
 
