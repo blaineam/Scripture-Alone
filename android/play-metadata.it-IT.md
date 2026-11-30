@@ -53,5 +53,5 @@ Evidenziazioni, note e preferiti restano sul tuo dispositivo. Nessun server, nes
 Nata per aiutare le persone a studiare la Parola di Dio e a crescere nella vicinanza a Cristo.
 
 ## release_notes
-1.4.3 — Risolto un arresto anomalo nella schermata di confronto delle traduzioni che poteva chiudere l’app, ad esempio passando a un’altra traduzione. Risolto anche un raro arresto anomalo all’apertura dell’app.
+1.4.3 — Risolto un arresto anomalo nella schermata di confronto delle traduzioni che poteva chiudere l’app, ad esempio passando a un’altra traduzione. Risolto anche un raro arresto anomalo all’apertura dell’app. Su Wear OS, risolto un arresto anomalo del riquadro del versetto del giorno.
 
