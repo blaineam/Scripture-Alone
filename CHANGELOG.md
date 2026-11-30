@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fixes a crash in the Wear OS Verse of the Day tile.** If the watch let the tile's service go while a request to draw
+  the tile was still on its way, the app ended (RejectedExecutionException, reported through Google Play). The late
+  request is now answered like any other. Wear OS only.
+
 - **The app can no longer crash while opening because a chapter loaded very quickly.** The first load starts while the
   reader is still being set up. When its reads finished at once, the rest ran before some of the reader's own state
   existed, ending the app. Startup now runs after all of it is in place. Android only.

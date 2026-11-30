@@ -51,9 +51,6 @@ import java.time.Instant
  */
 class VerseOfDayTileService : TileService() {
 
-    /** Off the main thread: the passage may be read through a received edition's verse numbering. */
-    private val worker = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor())
-
     override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> = worker.submit(
         Callable {
             val now = Instant.now()
@@ -67,16 +64,18 @@ class VerseOfDayTileService : TileService() {
         },
     )
 
-    override fun onDestroy() {
-        worker.shutdown()
-        super.onDestroy()
-    }
-
     override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> =
         Futures.immediateFuture(ResourceBuilders.Resources.Builder().setVersion(RESOURCES_VERSION).build())
 
     companion object {
         private const val RESOURCES_VERSION = "1"
+
+        /**
+         * Off the main thread: the passage may be read through a received edition's verse numbering. The
+         * process's own, never shut down: [TileService] posts a request to the main thread, so one can
+         * arrive after `onDestroy`, and a worker closed there would refuse it and end the app.
+         */
+        private val worker = MoreExecutors.listeningDecorator(Executors.newSingleThreadExecutor())
 
         fun layout(context: Context, device: DeviceParameters, today: WatchVerseOfDay?): LayoutElementBuilders.LayoutElement {
             val secondary = argb(0xFFB4ABA2.toInt())
