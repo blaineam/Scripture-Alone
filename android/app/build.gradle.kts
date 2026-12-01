@@ -315,11 +315,11 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
-    implementation("androidx.navigation:navigation-compose:2.8.4")
+    implementation("androidx.navigation:navigation-compose:2.10.2")
     // WebMessageListener: the ESV key guide's page may talk to the app only from Crossway's own origins.
     implementation("androidx.webkit:webkit:1.12.1")
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Android's own SQLite has no FTS5 ("no such module: fts5", verified on API 35 / SQLite 3.44.3),
     // and every bundled Bible database searches with it. This ships a SQLite build that does.
     implementation("androidx.sqlite:sqlite-bundled:2.5.0")
@@ -328,14 +328,14 @@ dependencies {
     implementation("com.google.android.play:asset-delivery:2.3.0")
     // The .sabible reader: Tink for Ed25519 (no platform Ed25519 before API 33) and HKDF; the JSON
     // tree API of kotlinx.serialization for the header, because org.json is a stub on the JVM.
-    implementation("com.google.crypto.tink:tink-android:1.16.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // Reading position and appearance — the iOS app's UserDefaults `reader.*` keys.
-    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    implementation("androidx.datastore:datastore-preferences:1.3.0")
     // Home-screen widgets (ui/widget/), their start-up sync, and telling the Wear OS app the reader's
     // translation and library over the Data Layer.
     implementation("androidx.glance:glance-appwidget:1.1.1")
-    implementation("androidx.startup:startup-runtime:1.1.1")
+    implementation("androidx.startup:startup-runtime:1.2.0")
     implementation("com.google.android.gms:play-services-wearable:18.2.0")
     // The reader's ESV and API.Bible keys, carried to their other devices end-to-end encrypted — iCloud
     // Keychain's part on iOS (data/online/OnlineKeySync.kt). Free, no server.
@@ -349,13 +349,13 @@ dependencies {
     // Notes and favorites in the device's search (data/appsearch/) — Spotlight on iOS. The platform's own
     // AppSearch store (Android 12+), so nothing extra ships in the APK; results carry deep links.
     // 1.1.0-beta01, not 1.1.0: the stable release requires AGP 8.9.1 and this build is on 8.7.3.
-    implementation("androidx.appsearch:appsearch:1.1.0-beta01")
-    implementation("androidx.appsearch:appsearch-platform-storage:1.1.0-beta01")
+    implementation("androidx.appsearch:appsearch:1.2.0-alpha02")
+    implementation("androidx.appsearch:appsearch-platform-storage:1.2.0-alpha02")
     implementation("androidx.concurrent:concurrent-futures-ktx:1.1.0")
     // Camera notes (ui/camera/, data/camera/): CameraX for the live scanner, and ML Kit's text recognizer
     // with the Latin model bundled in the APK, so a slide is read on the device, offline, with no Play
     // services download — VisionKit and Vision on iOS. camera-mlkit-vision maps its boxes onto the preview.
-    val cameraX = "1.4.1"
+    val cameraX = "1.7.0"
     implementation("androidx.camera:camera-camera2:$cameraX")
     implementation("androidx.camera:camera-lifecycle:$cameraX")
     implementation("androidx.camera:camera-view:$cameraX")
@@ -369,14 +369,14 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // Screens, activities and services on the JVM (src/test/resources/robolectric.properties pins the SDK).
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation(composeBom)
     testImplementation("androidx.compose.ui:ui-test-junit4")
-    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     // Reads ASV.sqlite — the plaintext the sealed ASV was built from — as the tests' ground truth.
-    testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    testImplementation("org.xerial:sqlite-jdbc:3.54.1.0")
     // The PDF reader's glyphs on the JVM: the PDFBox release pdfbox-android is ported from.
     testImplementation("org.apache.pdfbox:pdfbox:2.0.27")
     androidTestImplementation(composeBom)
@@ -384,7 +384,7 @@ dependencies {
     // The car's side of the media library: a MediaBrowser (ui/listen/CarLibraryServiceTest).
     androidTestImplementation("androidx.media3:media3-session:1.5.1")
     // The legacy browser a car and the assistant connect with (CarVoiceServiceTest).
-    androidTestImplementation("androidx.media:media:1.7.0")
+    androidTestImplementation("androidx.media:media:1.8.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // The host activity createComposeRule needs (VerseNodesTest); debug builds only.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
