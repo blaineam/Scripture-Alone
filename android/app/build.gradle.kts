@@ -378,7 +378,7 @@ dependencies {
     // Reads ASV.sqlite — the plaintext the sealed ASV was built from — as the tests' ground truth.
     testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
     // The PDF reader's glyphs on the JVM: the PDFBox release pdfbox-android is ported from.
-    testImplementation("org.apache.pdfbox:pdfbox:2.0.27")
+    testImplementation("org.apache.pdfbox:pdfbox:3.0.8")
     androidTestImplementation(composeBom)
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     // The car's side of the media library: a MediaBrowser (ui/listen/CarLibraryServiceTest).
