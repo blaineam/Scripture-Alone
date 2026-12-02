@@ -127,7 +127,7 @@ jobs:
           cache: gradle
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
         with:
           # The action's default ("tools platform-tools") fails on current runners: cmdline-tools
           # 16 no longer carries `tools` (Haven, 2026-09-21). AGP installs the platform it needs.
