@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Security hardening from code scanning.** The Android widget clock receiver now ignores any action it is not registered for, and a downloaded user-guide package is checked again to stay inside its staging folder as it is written. Release scripts and a topic-label cleanup got safer pattern handling. No change to what you see.
+
 - **Android toolchain.** Gradle 9.9.3, Android Gradle Plugin 9.5.3 (built-in Kotlin), Kotlin 2.4.21, Compose BOM 2026.11.01
   (compiled against API 37.1; the app still targets 36), play-services-wearable 20.0.1 and the other library updates
   (Navigation, coroutines, serialization, Tink, DataStore, CameraX, Wear tiles, Guava, Robolectric; the JVM test PDF reader now uses
