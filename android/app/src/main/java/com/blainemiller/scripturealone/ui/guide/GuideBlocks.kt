@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.guide
 
+import androidx.compose.ui.platform.LocalConfiguration
 import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -201,7 +202,7 @@ private fun StepList(block: Block.Steps, modifier: Modifier) {
             Row {
                 Box(Modifier.size(circle).clip(CircleShape).background(colors.accent), contentAlignment = Alignment.Center) {
                     Text(
-                        String.format(Locale.getDefault(), "%d", index + 1),
+                        String.format(LocalConfiguration.current.locales[0], "%d", index + 1),
                         color = colors.onAccent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                     )
                 }
@@ -275,7 +276,7 @@ private fun Callout(block: Block.Callout, modifier: Modifier) {
     ) {
         if (block.label.isNotEmpty()) {
             Text(
-                block.label.uppercase(Locale.getDefault()), color = labelColor, fontSize = 12.sp,
+                block.label.uppercase(LocalConfiguration.current.locales[0]), color = labelColor, fontSize = 12.sp,
                 fontWeight = FontWeight.Bold, letterSpacing = 0.12.em,
             )
         }
@@ -414,7 +415,7 @@ internal fun GuideMock(mock: UserGuide.Mock, modifier: Modifier = Modifier) {
         for (section in mock.sections) {
             section.header?.let {
                 Text(
-                    it.uppercase(Locale.getDefault()), color = m.gray, fontSize = 11.sp,
+                    it.uppercase(LocalConfiguration.current.locales[0]), color = m.gray, fontSize = 11.sp,
                     modifier = Modifier.padding(start = 10.dp, end = 10.dp, top = 12.dp, bottom = 4.dp),
                 )
             }
@@ -489,7 +490,7 @@ internal fun GuideCover(cover: UserGuide.Cover, modifier: Modifier = Modifier) {
             .padding(start = 24.dp, end = 24.dp, top = 32.dp, bottom = 20.dp),
     ) {
         Text(
-            cover.eyebrow.uppercase(Locale.getDefault()), color = ink.copy(alpha = 0.75f), fontSize = 12.sp,
+            cover.eyebrow.uppercase(LocalConfiguration.current.locales[0]), color = ink.copy(alpha = 0.75f), fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold, letterSpacing = 0.18.em,
         )
         Text(

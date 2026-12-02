@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.camera
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import android.content.ClipboardManager
 import android.content.Context
@@ -180,12 +181,13 @@ fun SlideCaptureHost(
     onSaved: (Note) -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { capture.accept(context, uri, context.getString(R.string.camera_photo_unopenable), findsScreen = true) }
+        if (uri != null) scope.launch { capture.accept(context, uri, resources.getString(R.string.camera_photo_unopenable), findsScreen = true) }
     }
     val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch { capture.accept(context, uri, context.getString(R.string.camera_file_unopenable)) }
+        if (uri != null) scope.launch { capture.accept(context, uri, resources.getString(R.string.camera_file_unopenable)) }
     }
     LaunchedEffect(capture.request) {
         when (capture.request) {

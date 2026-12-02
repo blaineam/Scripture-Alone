@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.camera
 
+import androidx.compose.ui.platform.LocalResources
 import com.blainemiller.scripturealone.ui.reader.takesTaps
 import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
@@ -158,6 +159,7 @@ internal fun SlideReviewSheet(
     onSaved: (Note) -> Unit,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var phase by remember { mutableStateOf<Phase>(Phase.Reading) }
     var title by remember { mutableStateOf("") }
@@ -252,17 +254,17 @@ internal fun SlideReviewSheet(
             apply(reading, resolve(model, reading.passages))
             phase = Phase.Ready
             val found = listOfNotNull(
-                reading.title.takeIf { it.isNotEmpty() }?.let { context.getString(R.string.camera_announce_title, it) },
+                reading.title.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.camera_announce_title, it) },
                 ranges.size.takeIf { it > 0 }?.let {
                     AppText.plural(R.string.camera_announce_passages_one, R.string.camera_announce_passages_other, it, it)
                 },
                 AppText.plural(R.string.camera_announce_lines_one, R.string.camera_announce_lines_other, lines.size, lines.size),
             ).joinToString(", ")
-            announcement = context.getString(R.string.camera_announce_slide_read, found)
+            announcement = resources.getString(R.string.camera_announce_slide_read, found)
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
-            phase = Phase.Failed(context.getString(R.string.camera_read_failed))
+            phase = Phase.Failed(resources.getString(R.string.camera_read_failed))
         }
     }
     LaunchedEffect(destination) { markLinesTheNoteHas() }

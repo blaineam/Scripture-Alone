@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.data.plans
 
+import android.annotation.SuppressLint
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -104,6 +105,8 @@ object PlanReminders {
         alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.at.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli(), pending(app))
     }
 
+    // The notify call is already inside runCatching: without the notification permission nothing is shown.
+    @SuppressLint("MissingPermission")
     fun post(context: Context, reminders: List<PlanReminder>) {
         val app = context.applicationContext
         if (reminders.isEmpty()) return

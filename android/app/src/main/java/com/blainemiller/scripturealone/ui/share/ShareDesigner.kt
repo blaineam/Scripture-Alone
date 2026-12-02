@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.share
 
+import androidx.compose.ui.platform.LocalResources
 import com.blainemiller.scripturealone.ui.reader.takesTaps
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -129,6 +130,7 @@ import androidx.compose.material3.rememberSliderState
 @Composable
 fun ShareDesigner(model: ReaderViewModel, source: ShareSource, palette: ReaderPalette, onDone: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val renderer = remember { ShareCardRenderer(context.applicationContext) }
     val style = model.shareStyle
@@ -178,7 +180,7 @@ fun ShareDesigner(model: ReaderViewModel, source: ShareSource, palette: ReaderPa
                 throw e
             } catch (e: Exception) {
                 // An IOException from the file or photo library, a SecurityException from MediaStore.
-                flash(e.message ?: context.getString(R.string.share_error_make))
+                flash(e.message ?: resources.getString(R.string.share_error_make))
             } finally {
                 busy = false
             }
@@ -189,7 +191,7 @@ fun ShareDesigner(model: ReaderViewModel, source: ShareSource, palette: ReaderPa
     val saveToPhotos by rememberUpdatedState {
         export { bitmap, name ->
             ShareExport.saveToPhotos(context, bitmap, name)
-            flash(context.getString(R.string.share_saved_to_photos))
+            flash(resources.getString(R.string.share_saved_to_photos))
         }
     }
     LaunchedEffect(model) { model.designerSaves.collect { saveToPhotos() } }

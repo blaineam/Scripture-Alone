@@ -303,7 +303,7 @@ internal class USFMBookParser(private val options: BibleTextExtractor.Options, p
     // MARK: Driving
 
     fun parse(source: String, bible: ExtractedBible) {
-        val characters = SwiftCharacters(source.replace("﻿", ""))
+        val characters = SwiftCharacters(source.replace("\uFEFF", ""))
         val count = characters.count
         var index = 0
         val text = StringBuilder()

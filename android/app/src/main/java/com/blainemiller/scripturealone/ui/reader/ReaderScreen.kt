@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.reader
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.nativeCanvas
@@ -408,7 +409,7 @@ fun ReaderScreen(
 
     // Bar icons follow what is behind them, not the system theme: a Sepia page on a dark-mode phone
     // still needs dark icons, and with a sheet up the status bar sits over the black backdrop.
-    val activity = LocalContext.current as? ComponentActivity
+    val activity = LocalActivity.current as? ComponentActivity
     val lightStatusIcons = palette.isDark || goTo
     // MainActivity made the window edge to edge in onCreate; this only turns the icons.
     LaunchedEffect(lightStatusIcons, palette.isDark) {

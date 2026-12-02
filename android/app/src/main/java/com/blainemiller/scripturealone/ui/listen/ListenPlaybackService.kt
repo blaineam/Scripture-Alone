@@ -1,5 +1,7 @@
 package com.blainemiller.scripturealone.ui.listen
 
+import androidx.media3.session.SessionError
+import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.pm.ServiceInfo
 import android.content.Context
@@ -93,7 +95,7 @@ class ListenPlaybackService : MediaLibraryService() {
         ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = worker.submit<LibraryResult<ImmutableList<MediaItem>>> {
             val entry = CarCatalog.index(CarLibrary.tree(this@ListenPlaybackService))[parentId]
             val rows = entry?.children
-            if (rows == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
+            if (rows == null) LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
             else LibraryResult.ofItemList(ImmutableList.copyOf(rows.drop(page * pageSize).take(pageSize).map(::item)), params)
         }
 
@@ -101,7 +103,7 @@ class ListenPlaybackService : MediaLibraryService() {
             session: MediaLibrarySession, browser: MediaSession.ControllerInfo, mediaId: String,
         ): ListenableFuture<LibraryResult<MediaItem>> = worker.submit<LibraryResult<MediaItem>> {
             val entry = CarCatalog.index(CarLibrary.tree(this@ListenPlaybackService))[mediaId]
-            if (entry == null) LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE) else LibraryResult.ofItem(item(entry), null)
+            if (entry == null) LibraryResult.ofError(SessionError.ERROR_BAD_VALUE) else LibraryResult.ofItem(item(entry), null)
         }
 
         /**
@@ -321,6 +323,8 @@ class ListenPlayer(private val context: Context, private val listen: ListenContr
         listen.addListener(onChange)
     }
 
+    // USAGE / CONTENT_TYPE are the platform AudioAttributes constants, which media3 takes as-is.
+    @SuppressLint("WrongConstant")
     override fun getState(): State {
         if (!listen.isPresented) {
             return State.Builder()

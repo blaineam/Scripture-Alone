@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.study
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -174,6 +175,7 @@ private fun ReferenceRow(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val display = row.range.display
     val showOptions = stringResource(R.string.study_xref_show_options)
     val openHint = stringResource(R.string.study_xref_open_hint, display)
@@ -213,7 +215,7 @@ private fun ReferenceRow(
                         val copied = "${row.text}\n— $display ($abbreviation)" + notice?.let { "\n\n$it" }.orEmpty()
                         scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, copied))) }
                     } else {
-                        Toast.makeText(context, context.getString(R.string.study_xref_copy_refused), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.study_xref_copy_refused), Toast.LENGTH_SHORT).show()
                     }
                 },
             )

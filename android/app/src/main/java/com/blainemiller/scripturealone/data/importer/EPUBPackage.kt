@@ -313,7 +313,7 @@ class EPUBPackage internal constructor(private val zip: ZipReader) {
             if (data.size >= 2 && data[0] == 0xFE.toByte() && data[1] == 0xFF.toByte()) {
                 return (decodeStrictly(data, Charsets.UTF_16BE) ?: String(data, Charsets.UTF_8)).removePrefix("\uFEFF")
             }
-            decodeStrictly(data, Charsets.UTF_8)?.let { return it.removePrefix("﻿") }
+            decodeStrictly(data, Charsets.UTF_8)?.let { return it.removePrefix("\uFEFF") }
             return String(data, Charsets.ISO_8859_1)
         }
     }

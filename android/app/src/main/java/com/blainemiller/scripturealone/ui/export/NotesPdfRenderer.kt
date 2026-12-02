@@ -69,7 +69,7 @@ class NotesPdfRenderer(private val context: Context) {
                 .setAlignment(if (paragraph.centered) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
                 .setLineSpacing(target - natural, 1f)
                 .setIncludePad(false)
-                .setBreakStrategy(Layout.BREAK_STRATEGY_HIGH_QUALITY)
+                .setBreakStrategy(android.graphics.text.LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
                 .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
                 .build()
             // Space before a paragraph is dropped at the top of a page, as a typesetter drops it.

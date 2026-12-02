@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.keepsake
 
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,6 +90,7 @@ fun LegacySettingsSheet(model: ReaderViewModel, palette: ReaderPalette, onDone: 
 @Composable
 private fun LegacySettingsForm(model: ReaderViewModel, palette: ReaderPalette, onCreate: () -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val legacy = model.legacy
     val notes by model.userData.notes.collectAsState()
@@ -159,7 +161,7 @@ private fun LegacySettingsForm(model: ReaderViewModel, palette: ReaderPalette, o
         FormHeader(stringResource(R.string.keepsake_settings_section_export), palette)
         PanelGroup(palette) {
             FormButton(stringResource(R.string.keepsake_settings_export_all), palette, icon = Icons.Outlined.IosShare, enabled = notes.isNotEmpty() && mayExport) {
-                legacy.export = ExportRequest(ExportSupport.canonicallySorted(notes.map { it.toKeepsake() }), context.getString(R.string.keepsake_settings_export_title))
+                legacy.export = ExportRequest(ExportSupport.canonicallySorted(notes.map { it.toKeepsake() }), resources.getString(R.string.keepsake_settings_export_title))
             }
         }
         FormFooter(

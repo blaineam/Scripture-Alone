@@ -1,5 +1,7 @@
 package com.blainemiller.scripturealone.ui.appearance
 
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.windowInsetsPadding
 import com.blainemiller.scripturealone.ui.system.SystemBars
 import com.blainemiller.scripturealone.ui.reader.CappedFontScale
@@ -203,6 +205,7 @@ fun AppearanceSheet(
 @Composable
 private fun AppearanceForm(model: ReaderViewModel, palette: ReaderPalette, onKeepsake: () -> Unit, onUserGuide: () -> Unit, onLicences: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val fontScale = LocalDensity.current.fontScale
     // Each swatch shows its theme as it would look now — Auto follows the device, as `palette(for: colorScheme)`.
     val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
@@ -250,7 +253,7 @@ private fun AppearanceForm(model: ReaderViewModel, palette: ReaderPalette, onKee
                 LinesGlyph(tight = true, palette)
                 SheetSlider(
                     model.lineSpacing, ReaderStyle.LINE_SPACING_RANGE, palette, label = stringResource(R.string.appearance_line_spacing),
-                    valueText = String.format(Locale.getDefault(), "%.2f", model.lineSpacing),
+                    valueText = String.format(LocalConfiguration.current.locales[0], "%.2f", model.lineSpacing),
                     modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                 ) { model.lineSpacing = Math.round(it * 100f) / 100f }
                 LinesGlyph(tight = false, palette)
@@ -264,7 +267,7 @@ private fun AppearanceForm(model: ReaderViewModel, palette: ReaderPalette, onKee
             SwitchRow(stringResource(R.string.appearance_columns), model.columns, palette) { model.columns = it }
         }
         if (fontScale != 1f) {
-            val scale = java.text.NumberFormat.getNumberInstance(Locale.getDefault()).apply { maximumFractionDigits = 2 }.format(fontScale)
+            val scale = java.text.NumberFormat.getNumberInstance(LocalConfiguration.current.locales[0]).apply { maximumFractionDigits = 2 }.format(fontScale)
             SectionFooter(stringResource(R.string.appearance_font_scale_footer, model.fontSize.roundToInt(), scale), palette)
         }
 
@@ -315,15 +318,15 @@ private fun AppearanceForm(model: ReaderViewModel, palette: ReaderPalette, onKee
         PanelGroup(palette) {
             val translation = model.translationId
             LinkRow(stringResource(R.string.appearance_report_issue), palette, mail = true) {
-                Support.email(context, context.getString(R.string.appearance_email_bug), translation)
+                Support.email(context, resources.getString(R.string.appearance_email_bug), translation)
             }
             PanelSeparator(palette)
             LinkRow(stringResource(R.string.appearance_suggest_feature), palette, mail = true) {
-                Support.email(context, context.getString(R.string.appearance_email_feature), translation)
+                Support.email(context, resources.getString(R.string.appearance_email_feature), translation)
             }
             PanelSeparator(palette)
             LinkRow(stringResource(R.string.appearance_ask_question), palette, mail = true) {
-                Support.email(context, context.getString(R.string.appearance_email_question), translation)
+                Support.email(context, resources.getString(R.string.appearance_email_question), translation)
             }
         }
         SectionFooter(

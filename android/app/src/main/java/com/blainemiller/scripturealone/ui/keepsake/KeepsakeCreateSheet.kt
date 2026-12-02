@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.keepsake
 
+import androidx.compose.ui.platform.LocalResources
 import com.blainemiller.scripturealone.ui.appearance.RatingPrompt
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -56,6 +57,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun KeepsakeCreateSheet(model: ReaderViewModel, palette: ReaderPalette, onBack: () -> Unit) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val legacy = model.legacy
     val highlights by model.userData.highlights.collectAsState()
@@ -178,7 +180,7 @@ fun KeepsakeCreateSheet(model: ReaderViewModel, palette: ReaderPalette, onBack: 
                     try {
                         context.startActivity(ExportFiles.shareIntent(file.uris, ExportFiles.KEEPSAKE, file.name))
                     } catch (_: ActivityNotFoundException) {
-                        failure = context.getString(R.string.keepsake_create_no_receiver)
+                        failure = resources.getString(R.string.keepsake_create_no_receiver)
                     }
                 }
                 PanelSeparator(palette)

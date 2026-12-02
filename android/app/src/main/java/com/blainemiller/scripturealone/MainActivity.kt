@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone
 
+import android.annotation.SuppressLint
 import com.blainemiller.scripturealone.ui.appearance.RatingPrompt
 import android.content.Intent
 import android.os.Bundle
@@ -89,6 +90,8 @@ class MainActivity : ComponentActivity() {
      * the page even while a text field has focus. Esc, when nothing on screen used it, goes Back — but
      * only to something that handles Back (a sheet, the selection), never out of the app.
      */
+    // Overriding it is the supported way to take keys first; lint flags the super call as restricted.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         // Ctrl+S in the verse-image designer: Save to Photos.
         if (event.action == KeyEvent.ACTION_DOWN && reader.designer != null && event.keyCode == KeyEvent.KEYCODE_S &&

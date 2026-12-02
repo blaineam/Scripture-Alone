@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.guide
 
+import androidx.compose.ui.platform.LocalConfiguration
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -196,7 +197,7 @@ private fun ChaptersMenu(guide: UserGuide, palette: ReaderPalette, onPick: (Int)
                     text = {
                         Row {
                             Text(
-                                String.format(Locale.getDefault(), "%d", index + 1),
+                                String.format(LocalConfiguration.current.locales[0], "%d", index + 1),
                                 color = palette.accent, fontSize = 15.sp, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.width(30.dp),
                             )
@@ -281,7 +282,7 @@ private fun Contents(guide: UserGuide, colors: GuideColors, onChapter: (Int) -> 
                 Modifier.fillMaxWidth().clickable(role = Role.Button) { onChapter(index) }.padding(vertical = 12.dp),
             ) {
                 Text(
-                    String.format(Locale.getDefault(), "%d", index + 1),
+                    String.format(LocalConfiguration.current.locales[0], "%d", index + 1),
                     color = colors.accent, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(34.dp),
                 )
                 Column(Modifier.weight(1f)) {
@@ -300,7 +301,7 @@ private fun ChapterHead(index: Int, chapter: UserGuide.Chapter, colors: GuideCol
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(colors.rule))
         Text(
-            String.format(Locale.getDefault(), "%d", index + 1),
+            String.format(LocalConfiguration.current.locales[0], "%d", index + 1),
             color = colors.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.15.em,
             modifier = Modifier.padding(top = 20.dp),
         )

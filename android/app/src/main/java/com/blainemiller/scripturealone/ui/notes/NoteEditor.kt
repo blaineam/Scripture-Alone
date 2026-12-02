@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.notes
 
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -301,7 +302,7 @@ private fun Stamp(label: String, at: Instant, palette: ReaderPalette) {
         Text(label, color = palette.secondary, fontSize = 13.sp)
         Spacer(Modifier.width(12.dp))
         Text(
-            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault())
+            DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(LocalConfiguration.current.locales[0])
                 .format(at.atZone(ZoneId.systemDefault())),
             color = palette.secondary, fontSize = 13.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1f),
         )

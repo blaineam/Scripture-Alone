@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.widget
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -39,6 +40,8 @@ enum class WidgetFamily {
 }
 
 /** The palette as Glance colors. Resource-backed, so each follows the system theme on its own. */
+// Glance's resource-id ColorProvider is public API; its Kotlin file facade is what lint marks restricted.
+@SuppressLint("RestrictedApi")
 object WidgetColors {
     val ink = ColorProvider(R.color.widget_ink)
     val secondaryInk = ColorProvider(R.color.widget_secondary_ink)

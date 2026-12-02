@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.ui.guide
 
+import androidx.activity.compose.LocalActivity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -49,7 +50,7 @@ fun GuideDebugHost(start: GuideDebug.Mode, onDone: () -> Unit) {
     val dark = isSystemInDarkTheme()
     val palette = if (dark) ReaderPalette.Dark else ReaderPalette.Light
     var mode by rememberSaveable { mutableStateOf(start) }
-    val activity = LocalContext.current as? ComponentActivity
+    val activity = LocalActivity.current as? ComponentActivity
     LaunchedEffect(dark) {
         activity?.let { SystemBars.icons(it, lightStatusIcons = dark, lightNavigationIcons = dark) }
     }
