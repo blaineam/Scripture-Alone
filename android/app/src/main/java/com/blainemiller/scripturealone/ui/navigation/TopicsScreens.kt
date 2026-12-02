@@ -63,7 +63,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -104,6 +103,9 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.content.ClipData
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 
 /**
  * Where the Go To sheet can go besides a book's chapters — `TopicsRoute` in `TopicsDirectory.swift`:
@@ -404,7 +406,7 @@ private fun PassageRow(
     onOpen: (VerseRange) -> Unit,
 ) {
     val context = LocalContext.current
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     var menu by remember { mutableStateOf(false) }
     val view = androidx.compose.ui.platform.LocalView.current
@@ -456,7 +458,7 @@ private fun PassageRow(
                 leadingIcon = { Icon(Icons.Rounded.ContentCopy, null, tint = palette.ink) },
                 onClick = {
                     menu = false
-                    withQuotation(TranslationRights.Permission.COPY) { clipboard.setText(AnnotatedString(it)) }
+                    withQuotation(TranslationRights.Permission.COPY) { text -> scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, text))) } }
                 },
             )
             DropdownMenuItem(

@@ -113,6 +113,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import kotlin.math.ceil
 import kotlin.math.max
+import androidx.compose.material3.rememberSliderState
 
 /**
  * Designs a verse image on device — `ScriptureAlone/Share/ShareDesigner.swift`: a live card preview
@@ -564,8 +565,10 @@ private fun ColorPickerDialog(initial: Long, palette: ReaderPalette, onDismiss: 
 private fun LabeledSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, palette: ReaderPalette, onChange: (Float) -> Unit) {
     Column {
         Text(label, color = palette.secondary, fontSize = 12.sp)
+        val state = rememberSliderState(value, trackRange = range)
+        LaunchedEffect(value) { if (state.value != value) state.value = value }
         Slider(
-            value, onChange, valueRange = range,
+            state, onChange,
             colors = SliderDefaults.colors(thumbColor = palette.accent, activeTrackColor = palette.accent),
             modifier = Modifier.semantics { contentDescription = label },
         )

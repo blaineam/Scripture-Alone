@@ -43,10 +43,6 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         allWarningsAsErrors.set(true)
-        // Compose 1.13 deprecates the value-based BasicTextField/Slider/VisualTransformation overloads
-        // and LocalClipboardManager. Moving the text fields to TextFieldState and the clipboard to
-        // LocalClipboard is a UI change of its own; until then those warnings are not errors.
-        freeCompilerArgs.add("-Xwarning-level=DEPRECATION:disabled")
     }
 }
 

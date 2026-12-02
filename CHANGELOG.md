@@ -9,6 +9,8 @@
   (Navigation, coroutines, serialization, Tink, DataStore, CameraX, Wear tiles, Guava, Robolectric; the JVM test PDF reader now uses
   PDFBox 3.0.8 and `Loader.loadPDF`; AppSearch moved to the 1.1.0 release). The shrunk release builds keep libraries' reflective constructors again (`android.r8.strictFullModeForKeepRules=false`): without it AGP 9 made them crash at launch. Android only.
 
+- **Android text fields, clipboard and slider moved to the current Compose APIs.** The search, note, form and key fields now use Compose's state-based text fields (one shared `ValueTextField`), the copy buttons use `LocalClipboard`, and the share designer's colour sliders use `SliderState`. Behaviour is unchanged; the deprecation warnings that were being silenced are gone, so they fail the build again. Android only.
+
 - **The watch's Topics screens are now translated** into Spanish, French, Italian, Portuguese, Japanese, Korean and Chinese. They were
   English-only in those languages (Android lint flagged 14 missing strings). Wear OS only.
 

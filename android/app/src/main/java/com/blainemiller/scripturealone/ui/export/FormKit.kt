@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -60,13 +59,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blainemiller.scripturealone.ui.notes.PanelColors
 import com.blainemiller.scripturealone.ui.notes.PanelHeader
 import com.blainemiller.scripturealone.ui.reader.ReaderPalette
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 // The pieces of a SwiftUI `Form` in `.grouped` style that the export, keepsake and import sheets are
 // made of, in the look the Notes panel and Appearance sheet already use (`PanelGroup`, `PanelHeader`).
@@ -261,7 +259,7 @@ fun FormField(
     label: String? = null,
     onChange: (String) -> Unit,
 ) {
-    BasicTextField(
+    ValueTextField(
         value = value,
         onValueChange = onChange,
         enabled = enabled,
@@ -271,14 +269,14 @@ fun FormField(
             fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
         ),
         cursorBrush = SolidColor(palette.accent),
-        visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
+        secure = !shown,
         keyboardOptions = KeyboardOptions(
             capitalization = if (words) KeyboardCapitalization.Sentences else KeyboardCapitalization.None,
             autoCorrectEnabled = words,
             keyboardType = if (shown) KeyboardType.Text else KeyboardType.Password,
             imeAction = imeAction,
         ),
-        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { onDone() }, onGo = { onDone() }),
+        onAction = { onDone() },
         modifier = modifier.fillMaxWidth().heightIn(min = maxOf(minHeight, 52).dp).padding(horizontal = 18.dp, vertical = 15.dp)
             .semantics { (label ?: placeholder.takeIf { it.isNotEmpty() })?.let { contentDescription = it } },
         decorationBox = { field ->

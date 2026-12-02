@@ -38,8 +38,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardReturn
@@ -108,6 +106,7 @@ import com.blainemiller.scripturealone.ui.reader.ReaderViewModel
 import com.blainemiller.scripturealone.ui.reader.SheetColors
 import com.blainemiller.scripturealone.ui.reader.glass
 import kotlinx.coroutines.delay
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 /**
  * The Go To sheet — `ScriptureAlone/Navigation/PassagePicker.swift`. One field takes a reference
@@ -401,7 +400,7 @@ internal fun SearchField(
     ) {
         Icon(Icons.Rounded.Search, null, tint = palette.secondary, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(10.dp))
-        BasicTextField(
+        ValueTextField(
             value = query,
             onValueChange = onChange,
             singleLine = true,
@@ -412,7 +411,7 @@ internal fun SearchField(
                 autoCorrectEnabled = false,
                 imeAction = ImeAction.Go,
             ),
-            keyboardActions = KeyboardActions(onGo = { onSubmit() }),
+            onAction = { onSubmit() },
             modifier = Modifier.weight(1f).focusRequester(focus).semantics { contentDescription = fieldLabel },
             decorationBox = { field ->
                 Box(contentAlignment = Alignment.CenterStart) {

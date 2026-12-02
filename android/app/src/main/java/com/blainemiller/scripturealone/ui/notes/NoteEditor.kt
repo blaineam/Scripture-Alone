@@ -24,8 +24,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -78,6 +76,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 /**
  * One note — `ScriptureAlone/Notes/NoteEditor.swift`: its title, its passages (each opens the reader
@@ -270,7 +269,7 @@ private fun Field(
     label: String? = null,
     onChange: (String) -> Unit,
 ) {
-    BasicTextField(
+    ValueTextField(
         value = value,
         onValueChange = onChange,
         singleLine = singleLine,
@@ -281,7 +280,7 @@ private fun Field(
             autoCorrectEnabled = !singleLine,
             imeAction = imeAction,
         ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        onAction = { onDone() },
         modifier = modifier.fillMaxWidth().heightIn(min = minHeight.dp).padding(horizontal = 18.dp, vertical = 13.dp)
             .semantics { (label ?: placeholder.takeIf { it.isNotEmpty() })?.let { contentDescription = it } },
         decorationBox = { field ->

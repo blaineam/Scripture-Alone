@@ -35,8 +35,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -117,6 +115,7 @@ import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 private sealed interface Phase {
     data object Reading : Phase
@@ -603,7 +602,7 @@ private fun ReviewField(
     startPadding: Int = 18,
     onChange: (String) -> Unit,
 ) {
-    BasicTextField(
+    ValueTextField(
         value = value,
         onValueChange = onChange,
         singleLine = singleLine,
@@ -614,7 +613,7 @@ private fun ReviewField(
             autoCorrectEnabled = !singleLine,
             imeAction = imeAction,
         ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        onAction = { onDone() },
         modifier = Modifier.fillMaxWidth().padding(start = startPadding.dp, end = 18.dp, top = 13.dp, bottom = 13.dp)
             .semantics { contentDescription = label },
         decorationBox = { field ->

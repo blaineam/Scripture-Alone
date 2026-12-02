@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -72,7 +71,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -126,6 +124,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.text.NumberFormat
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 private enum class Page { MAIN, CATALOG, KEYS }
 
@@ -513,7 +512,7 @@ private fun SearchField(query: String, palette: ReaderPalette, surface: Color, o
     ) {
         Icon(Icons.Rounded.Search, null, tint = palette.secondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        BasicTextField(
+        ValueTextField(
             query, onChange, singleLine = true, textStyle = TextStyle(color = palette.ink, fontSize = 17.sp),
             cursorBrush = SolidColor(palette.accent), modifier = Modifier.weight(1f),
             decorationBox = { field ->
@@ -709,11 +708,11 @@ private fun EsvToggle(on: Boolean, palette: ReaderPalette, onChange: (Boolean) -
 @Composable
 private fun KeyField(value: String, label: String, palette: ReaderPalette, onChange: (String) -> Unit) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
-        BasicTextField(
+        ValueTextField(
             value, onChange, singleLine = true,
             textStyle = TextStyle(color = palette.ink, fontSize = 17.sp),
             cursorBrush = SolidColor(palette.accent),
-            visualTransformation = PasswordVisualTransformation(),
+            secure = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             decorationBox = { field ->

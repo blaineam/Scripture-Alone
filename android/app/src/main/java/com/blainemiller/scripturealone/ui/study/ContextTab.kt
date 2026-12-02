@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
@@ -110,6 +109,7 @@ import com.blainemiller.scripturealone.ui.reader.ReaderPalette
 import com.blainemiller.scripturealone.ui.reader.ReaderViewModel
 import com.blainemiller.scripturealone.ui.reader.SheetColors
 import com.blainemiller.scripturealone.ui.reader.glass
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 // Study's Context tab and everything it opens — `StudyContextView.swift` and `Study/Context/`: when
 // the chapter happened (its era on a timeline), where (a map of the places it names), and charts for
@@ -500,7 +500,7 @@ private fun MapExplorer(chapter: ChapterRef, study: StudyModel, palette: ReaderP
                 Icon(Icons.Rounded.Search, null, tint = palette.secondary, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 val findPlace = stringResource(R.string.context_find_place)
-                BasicTextField(
+                ValueTextField(
                     query, { query = it }, singleLine = true,
                     textStyle = TextStyle(color = palette.ink, fontSize = 16.sp), cursorBrush = SolidColor(palette.accent),
                     modifier = Modifier.weight(1f).semantics { contentDescription = findPlace },

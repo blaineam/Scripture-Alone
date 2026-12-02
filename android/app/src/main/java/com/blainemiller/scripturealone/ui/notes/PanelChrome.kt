@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Cancel
@@ -50,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.blainemiller.scripturealone.ui.reader.ReaderPalette
 import com.blainemiller.scripturealone.ui.reader.SheetColors
 import com.blainemiller.scripturealone.ui.reader.glass
+import com.blainemiller.scripturealone.ui.system.ValueTextField
 
 /**
  * The grouped-list look of an iOS sheet (`.formStyle(.grouped)`, an inset-grouped `List`), derived
@@ -133,7 +133,7 @@ fun PanelSearchField(query: String, prompt: String, palette: ReaderPalette, onCh
     ) {
         Icon(Icons.Rounded.Search, null, tint = palette.secondary, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        BasicTextField(
+        ValueTextField(
             value = query,
             onValueChange = onChange,
             singleLine = true,

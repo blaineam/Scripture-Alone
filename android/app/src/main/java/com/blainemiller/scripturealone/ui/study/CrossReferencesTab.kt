@@ -36,7 +36,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
@@ -55,6 +54,11 @@ import com.blainemiller.scripturealone.data.study.CrossReference
 import com.blainemiller.scripturealone.data.translations.TranslationLibrary
 import com.blainemiller.scripturealone.ui.reader.ReaderPalette
 import com.blainemiller.scripturealone.ui.reader.ReaderViewModel
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import android.content.ClipData
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 
 /** A reference and its text in the translation being read. */
 private class CrossReferenceRow(val reference: CrossReference, val range: VerseRange, val text: String, val verseCount: Int)
@@ -167,7 +171,8 @@ private fun ReferenceRow(
     onOpen: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val display = row.range.display
     val showOptions = stringResource(R.string.study_xref_show_options)
@@ -205,7 +210,8 @@ private fun ReferenceRow(
                     // The translation's own terms decide whether its text may leave the device, and
                     // how much of it — the same gate the reader's selection uses.
                     if (row.text.isNotEmpty() && rights.permits(TranslationRights.Permission.COPY) && rights.mayQuote(row.verseCount)) {
-                        clipboard.setText(AnnotatedString("${row.text}\n— $display ($abbreviation)" + notice?.let { "\n\n$it" }.orEmpty()))
+                        val copied = "${row.text}\n— $display ($abbreviation)" + notice?.let { "\n\n$it" }.orEmpty()
+                        scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(null, copied))) }
                     } else {
                         Toast.makeText(context, context.getString(R.string.study_xref_copy_refused), Toast.LENGTH_SHORT).show()
                     }
