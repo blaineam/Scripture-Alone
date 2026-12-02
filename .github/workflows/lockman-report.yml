@@ -65,7 +65,7 @@ jobs:
           [ -n "${TO:-}" ] && args+=(--to "$TO")
           node scripts/lockman-report.mjs "${args[@]}"
           { echo; echo '```markdown'; cat lockman-report.md; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lockman-report
           path: lockman-report.md

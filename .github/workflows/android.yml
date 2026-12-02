@@ -321,7 +321,7 @@ jobs:
 
       # Keep the bundles: when the API refuses (a Console-side gate), the signed bundle is what gets
       # uploaded by hand — and it can only be built where the upload key is.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: scripture-alone-aab
           path: |
