@@ -33,8 +33,10 @@ subprojects {
         group = "verification"
         description = "Line coverage of the $testTask run (JaCoCo)."
         dependsOn(testTask)
-        val classes = if (android) layout.buildDirectory.dir("tmp/kotlin-classes/debug") else layout.buildDirectory.dir("classes/kotlin/main")
-        classDirectories.setFrom(files(classes).asFileTree.matching { exclude(coverageExcludes) })
+        // AGP 9 (built-in Kotlin) compiles to intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes
+        // (AGP 8 used tmp/kotlin-classes/debug, which can linger stale: never read both, JaCoCo rejects the duplicates).
+        val classes = if (android) files(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) else files(layout.buildDirectory.dir("classes/kotlin/main"))
+        classDirectories.setFrom(classes.asFileTree.matching { exclude(coverageExcludes) })
         sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
         // AGP's debug unit-test coverage (enableUnitTestCoverage) writes under outputs/; the JVM
         // module's jacoco plugin under jacoco/.

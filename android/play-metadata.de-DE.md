@@ -53,5 +53,5 @@ Markierungen, Notizen und Favoriten bleiben auf deinem Gerät. Kein Server, kein
 Gebaut, um Menschen zu helfen, Gottes Wort zu studieren und Christus näherzukommen.
 
 ## release_notes
-1.4.3 — Behebt einen Absturz in „Übersetzungen vergleichen“, bei dem sich die App schließen konnte, etwa beim Wechsel zu einer anderen Übersetzung. Behebt außerdem einen seltenen Absturz beim Öffnen der App. Unter Wear OS ist auch ein Absturz der Kachel „Vers des Tages“ behoben.
+1.4.4 — Mehr Sicherheit: Das Uhr-Widget ignoriert jetzt alles, worum es nicht gebeten hat, und heruntergeladene Dateien des Benutzerhandbuchs werden beim Speichern erneut geprüft. Die Themen-Bildschirme unter Wear OS sind jetzt auf Spanisch, Französisch, Italienisch, Portugiesisch, Japanisch, Koreanisch und Chinesisch übersetzt. Für die neuesten Android-Werkzeuge aktualisiert.
 

@@ -73,7 +73,7 @@ https://wemiller.com/apps/scripture-alone/
 https://wemiller.com/privacy/
 
 ## release_notes
-1.4.3 — Fixes a crash on the Compare Translations screen that could close the app, for example when switching to another translation. Also fixes a rare crash while the app was opening. On Wear OS, fixes a crash in the Verse of the Day tile.
+1.4.4 — Stronger security: the clock widget now ignores anything it did not ask for, and downloaded User Guide files are checked again as they are saved. The Wear OS Topics screens are now translated into Spanish, French, Italian, Portuguese, Japanese, Korean and Chinese. Updated for the latest Android tools.
 
 ## data_safety
 <!-- Play Console → App content → Data safety -->

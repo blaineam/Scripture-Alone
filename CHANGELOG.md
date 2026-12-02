@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.4 (Android and Wear OS)
 
 - **Security hardening from code scanning.** The Android widget clock receiver now ignores any action it is not registered for, and a downloaded user-guide package is checked again to stay inside its staging folder as it is written. Release scripts and a topic-label cleanup got safer pattern handling. No change to what you see.
 
@@ -13,6 +13,8 @@
 
 - **The watch's Topics screens are now translated** into Spanish, French, Italian, Portuguese, Japanese, Korean and Chinese. They were
   English-only in those languages (Android lint flagged 14 missing strings). Wear OS only.
+
+## 1.4.3 and earlier
 
 - **Fixes a crash in the Wear OS Verse of the Day tile.** If the watch let the tile's service go while a request to draw
   the tile was still on its way, the app ended (RejectedExecutionException, reported through Google Play). The late
