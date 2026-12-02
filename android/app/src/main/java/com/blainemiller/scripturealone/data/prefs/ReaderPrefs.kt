@@ -242,7 +242,7 @@ class ReaderPrefs(private val store: DataStore<Preferences>) {
             try {
                 store.edit { change(it) }
             } catch (e: IOException) {
-                Unit
+                // Nothing to do.
             }
         }
     }

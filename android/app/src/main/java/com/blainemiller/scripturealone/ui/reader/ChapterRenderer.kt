@@ -131,7 +131,7 @@ data class RenderedChapter(val ref: ChapterRef, val paragraphs: List<RenderedPar
         paragraphs.forEachIndexed { index, p ->
             for (v in p.verses) {
                 if (v.key == key) return index to v.offset
-                if (v.key < key && (best == null || v.key > best!!.third)) best = Triple(index, v.offset, v.key)
+                if (v.key < key && (best == null || v.key > best.third)) best = Triple(index, v.offset, v.key)
             }
         }
         return best?.let { it.first to it.second }

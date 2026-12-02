@@ -242,7 +242,7 @@ fun ReaderScreen(
     val listenStart = listen?.let { rememberListenStart(it) }
     var autoScrolling by remember { mutableStateOf(false) }
     val listening = listen?.isPresented == true
-    val speaking = if (listening) listen?.speakingVerse else null
+    val speaking = if (listening) listen.speakingVerse else null
     // Reading moved on into the next chapter: the reader follows (`reader.show(next)`). Only a move made
     // after this screen appeared — a recreated activity must not replay an old one.
     var followed by rememberSaveable { mutableIntStateOf(listen?.advance?.first ?: 0) }
@@ -575,8 +575,8 @@ fun ReaderScreen(
                         model.autoScrollSpeed = it
                         autoScrolling = true
                     },
-                    listening = listening && listen?.isPlaying == true,
-                    minimized = listening && listen?.isMinimized == true,
+                    listening = listening && listen.isPlaying == true,
+                    minimized = listening && listen.isMinimized == true,
                     muted = listen?.isMuted == true,
                     reference = listen?.nowPlayingTitle.orEmpty(),
                     onListen = ::listenFromTop,

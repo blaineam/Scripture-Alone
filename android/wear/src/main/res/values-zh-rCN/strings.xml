@@ -43,4 +43,21 @@
     <string name="wear_remove_favorite">从收藏中移除</string>
     <string name="wear_translation_remove_header">从手表移除</string>
     <string name="wear_translation_remove">移除 %1$s</string>
+
+    <string name="wear_topics">主题</string>
+    <string name="wear_topics_speak">说出主题</string>
+    <string name="wear_topics_type">输入主题</string>
+    <string name="wear_topics_input_label">搜索主题</string>
+    <string name="wear_topics_speak_prompt">请说出一个主题</string>
+    <string name="wear_topics_no_match">未找到与“%1$s”相关的主题。</string>
+    <string name="wear_topics_unavailable">主题不可用。</string>
+    <string name="wear_topics_passage_of">第 %1$d 条，共 %2$d 条</string>
+    <string name="wear_topics_next">下一段经文</string>
+    <string name="wear_topics_end">本主题结束：已读 %1$s。</string>
+    <string name="wear_topics_none_in_edition">手表上的 %1$s 没有此主题的经文。</string>
+    <string name="wear_topics_start_over">重新开始</string>
+    <string name="wear_topics_all">所有主题</string>
+    <plurals name="wear_topics_passages">
+        <item quantity="other">%d 段</item>
+    </plurals>
 </resources>

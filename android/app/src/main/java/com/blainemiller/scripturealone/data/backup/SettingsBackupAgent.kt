@@ -51,7 +51,7 @@ class SettingsBackupAgent : BackupAgent() {
             runBlocking { applicationContext.readerDataStore.edit { SettingsBackup.forgetDeviceLocal(it) } }
         } catch (e: IOException) {
             // An unreadable store: the reader starts from defaults, and Listen asks again anyway.
-            Unit
+            // Nothing to do.
         }
     }
 

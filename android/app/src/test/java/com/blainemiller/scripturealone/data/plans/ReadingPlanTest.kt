@@ -170,7 +170,7 @@ class ReadingPlanTest {
         assertEquals("2026-10-23", plan.days[4].date)
         assertEquals("2026-10-26", plan.days[5].date)
         assertEquals((0 until 12).toList(), plan.days.map { it.index })
-        assertTrue(plan.days.all { it.date!! >= "2026-10-01" && d(it.date!!).dayOfWeek.value <= 5 })
+        assertTrue(plan.days.all { it.date!! >= "2026-10-01" && d(it.date).dayOfWeek.value <= 5 })
         // No earlier pass, no guess; and nothing is projected unless asked for.
         assertEquals(4, PlanFeed.plan(chapterPosts("Romans", 1..4, "2026-10-19"), "S", source, projecting = true).plan.days.size)
         assertTrue(PlanFeed.plan(entries, "S", source).plan.days.none { it.projected })

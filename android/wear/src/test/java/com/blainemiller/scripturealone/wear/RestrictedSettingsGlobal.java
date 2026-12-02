@@ -18,6 +18,13 @@ public class RestrictedSettingsGlobal extends ShadowSettings.ShadowGlobal {
         if ("reduce_motion".equals(name)) {
             throw new SecurityException("Settings key: <reduce_motion> is only readable to apps with targetSdkVersion lower than or equal to: 34");
         }
-        return ShadowSettings.ShadowGlobal.getInt(cr, name, def);
+        // Robolectric 4.18's stock shadow no longer has getInt: read the stored string, as the framework does.
+        String value = getString(cr, name);
+        if (value == null) return def;
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return def;
+        }
     }
 }

@@ -43,4 +43,23 @@
     <string name="wear_remove_favorite">Retirer des favoris</string>
     <string name="wear_translation_remove_header">Retirer de la montre</string>
     <string name="wear_translation_remove">Retirer %1$s</string>
+
+    <string name="wear_topics">Thèmes</string>
+    <string name="wear_topics_speak">Dire un thème</string>
+    <string name="wear_topics_type">Saisir un thème</string>
+    <string name="wear_topics_input_label">Rechercher des thèmes</string>
+    <string name="wear_topics_speak_prompt">Dites un thème</string>
+    <string name="wear_topics_no_match">Aucun thème trouvé pour « %1$s ».</string>
+    <string name="wear_topics_unavailable">Les thèmes ne sont pas disponibles.</string>
+    <string name="wear_topics_passage_of">%1$d sur %2$d</string>
+    <string name="wear_topics_next">Passage suivant</string>
+    <string name="wear_topics_end">Fin du thème : %1$s lus.</string>
+    <string name="wear_topics_none_in_edition">La %1$s de la montre n’a aucun passage de ce thème.</string>
+    <string name="wear_topics_start_over">Recommencer</string>
+    <string name="wear_topics_all">Tous les thèmes</string>
+    <plurals name="wear_topics_passages">
+        <item quantity="one">%d passage</item>
+        <item quantity="many">%d passages</item>
+        <item quantity="other">%d passages</item>
+    </plurals>
 </resources>

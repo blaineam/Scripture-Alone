@@ -43,4 +43,23 @@
     <string name="wear_remove_favorite">Remover dos favoritos</string>
     <string name="wear_translation_remove_header">Remover do relógio</string>
     <string name="wear_translation_remove">Remover %1$s</string>
+
+    <string name="wear_topics">Temas</string>
+    <string name="wear_topics_speak">Falar um tema</string>
+    <string name="wear_topics_type">Digitar um tema</string>
+    <string name="wear_topics_input_label">Buscar temas</string>
+    <string name="wear_topics_speak_prompt">Diga um tema</string>
+    <string name="wear_topics_no_match">Nenhum tema encontrado para “%1$s”.</string>
+    <string name="wear_topics_unavailable">Os temas não estão disponíveis.</string>
+    <string name="wear_topics_passage_of">%1$d de %2$d</string>
+    <string name="wear_topics_next">Próxima passagem</string>
+    <string name="wear_topics_end">Fim do tema: %1$s lidas.</string>
+    <string name="wear_topics_none_in_edition">A %1$s no relógio não tem nenhuma passagem deste tema.</string>
+    <string name="wear_topics_start_over">Recomeçar</string>
+    <string name="wear_topics_all">Todos os temas</string>
+    <plurals name="wear_topics_passages">
+        <item quantity="one">%d passagem</item>
+        <item quantity="many">%d passagens</item>
+        <item quantity="other">%d passagens</item>
+    </plurals>
 </resources>

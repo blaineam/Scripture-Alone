@@ -8,6 +8,7 @@ import org.apache.pdfbox.pdmodel.PDPageContentStream
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy
 import org.apache.pdfbox.pdmodel.font.PDType1Font
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -287,15 +288,15 @@ class PDFImportTest {
                     stream.showText(text)
                     stream.endText()
                 }
-                line("GENESIS", PDType1Font.HELVETICA_BOLD, 20f, 60f, 740f)
-                line("1", PDType1Font.TIMES_BOLD, 30f, 40f, 680f)
+                line("GENESIS", PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 20f, 60f, 740f)
+                line("1", PDType1Font(Standard14Fonts.FontName.TIMES_BOLD), 30f, 40f, 680f)
                 // The drop cap spans the first two lines, its top level with the first.
-                line("In the beginning God created the", PDType1Font.TIMES_ROMAN, 10f, 62f, 692f)
-                line("heavens and the earth.", PDType1Font.TIMES_ROMAN, 10f, 62f, 680f)
-                line("2", PDType1Font.HELVETICA_BOLD, 10f, 40f, 668f)
-                line("And the earth was waste and void.", PDType1Font.TIMES_ROMAN, 10f, 48f, 668f)
-                line("3", PDType1Font.HELVETICA_BOLD, 10f, 40f, 656f)
-                line("And God said, Let there be light.", PDType1Font.TIMES_ROMAN, 10f, 48f, 656f)
+                line("In the beginning God created the", PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN), 10f, 62f, 692f)
+                line("heavens and the earth.", PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN), 10f, 62f, 680f)
+                line("2", PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 10f, 40f, 668f)
+                line("And the earth was waste and void.", PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN), 10f, 48f, 668f)
+                line("3", PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD), 10f, 40f, 656f)
+                line("And God said, Let there be light.", PDType1Font(Standard14Fonts.FontName.TIMES_ROMAN), 10f, 48f, 656f)
             }
             if (protection != null) document.protect(protection)
             document.save(file)

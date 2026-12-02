@@ -1,5 +1,6 @@
 package com.blainemiller.scripturealone.data.importer
 
+import org.apache.pdfbox.Loader
 import org.apache.pdfbox.io.MemoryUsageSetting
 import org.apache.pdfbox.pdmodel.PDDocument
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException
@@ -41,7 +42,7 @@ class JvmPdfTextSource private constructor(private val document: PDDocument) : P
     companion object {
         val opener = PdfTextSource.Opener { file: File ->
             val document = try {
-                PDDocument.load(file, MemoryUsageSetting.setupMixed(64L * 1024 * 1024))
+                Loader.loadPDF(file, "", null, null, MemoryUsageSetting.setupMixed(64L * 1024 * 1024).streamCache)
             } catch (_: InvalidPasswordException) {
                 throw BibleImportError.ProtectedByDRM(DRMEvidence.PDF_PASSWORD)
             } catch (error: IOException) {

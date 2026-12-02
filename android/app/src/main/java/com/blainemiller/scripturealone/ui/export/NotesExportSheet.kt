@@ -132,7 +132,7 @@ fun NotesExportSheet(
             FormFooter(stringResource(R.string.export_verses_footer), palette)
         } else {
             FormFooter(
-                stringResource(R.string.export_not_allowed_footer, info?.abbreviation ?: translation),
+                stringResource(R.string.export_not_allowed_footer, info.abbreviation),
                 palette,
             )
             PanelGroup(palette, Modifier.padding(top = 14.dp)) {

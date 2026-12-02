@@ -118,7 +118,7 @@ object CarLibrary {
             }
         } ?: return false
         val info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { BundledTranslations.source(context, translation).chapter(ChapterRef(43, 1))?.translation }.getOrNull()
+            runCatching { BundledTranslations.source(context, translation).chapter(ChapterRef(43, 1)).translation }.getOrNull()
         } ?: return false
         return listen.playProse(post.title, post.text, info.id, info.rights, info.language)
     }

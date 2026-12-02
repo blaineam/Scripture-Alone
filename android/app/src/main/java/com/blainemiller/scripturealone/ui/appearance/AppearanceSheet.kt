@@ -535,7 +535,7 @@ internal object Support {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: ActivityNotFoundException) {
-            Unit
+            // Nothing to do.
         }
     }
 
@@ -560,7 +560,7 @@ internal object Support {
         try {
             context.startActivity(intent)
         } catch (_: ActivityNotFoundException) {
-            Unit
+            // Nothing to do.
         }
     }
 }

@@ -125,7 +125,7 @@ class UserGuideTest {
             UserGuide.decode(SAMPLE.replace("\"contents\":\"Contents\",", ""))
             fail("a guide without contents decoded")
         } catch (_: GuideFormatException) {
-            Unit
+            // Nothing to do.
         }
     }
 
@@ -177,7 +177,7 @@ class UserGuideTest {
                 UserGuidePackage.unpack(data, dir)
                 fail("$bad was accepted")
             } catch (_: GuideFormatException) {
-                Unit
+                // Nothing to do.
             }
             assertFalse("$bad left a directory", dir.exists())
             assertFalse(File(root, "escape.png").exists())
@@ -196,14 +196,14 @@ class UserGuideTest {
             UserGuidePackage.unpack(newer, dir, "new")
             fail("schema 2 unpacked")
         } catch (_: UnsupportedSchemaException) {
-            Unit
+            // Nothing to do.
         }
         assertEquals("old", UserGuidePackage.recordedSha(dir))
         try {
             UserGuidePackage.unpack(zip("images/a.png" to PNG), dir)
             fail("a package without guide.json unpacked")
         } catch (_: GuideFormatException) {
-            Unit
+            // Nothing to do.
         }
         assertEquals("old", UserGuidePackage.recordedSha(dir))
     }
@@ -224,7 +224,7 @@ class UserGuideTest {
             UserGuidePackage.parseIndex("""{"schema":2,"packages":{}}""")
             fail("index schema 2 parsed")
         } catch (_: UnsupportedSchemaException) {
-            Unit
+            // Nothing to do.
         }
     }
 
@@ -285,7 +285,7 @@ class UserGuideTest {
             store.refreshBlocking("en")
             fail("a download that doesn't match the index was kept")
         } catch (_: GuideFormatException) {
-            Unit
+            // Nothing to do.
         }
         assertEquals("Welcome", store.held("en")?.guide?.chapters?.get(0)?.title)
 
@@ -294,7 +294,7 @@ class UserGuideTest {
             store.refreshBlocking("ko")
             fail("ko refreshed")
         } catch (_: GuideFormatException) {
-            Unit
+            // Nothing to do.
         }
     }
 

@@ -114,7 +114,7 @@ fun UserGuideScreen(palette: ReaderPalette, onDone: () -> Unit, modifier: Modifi
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                Unit
+                // Nothing to do.
             }
             return@LaunchedEffect
         }

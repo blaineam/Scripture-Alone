@@ -31,7 +31,7 @@ class BundledCacheDriver(private val driver: BundledSQLiteDriver = BundledSQLite
             connection.prepare(sql).use { statement ->
                 args.forEachIndexed { index, value -> statement.bindAny(index + 1, value) }
                 // A PRAGMA answers with a row; stepping to the end runs any statement completely.
-                while (statement.step()) Unit
+                while (statement.step()) {}
             }
         }
 

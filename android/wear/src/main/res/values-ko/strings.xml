@@ -43,4 +43,21 @@
     <string name="wear_remove_favorite">즐겨찾기에서 제거</string>
     <string name="wear_translation_remove_header">워치에서 제거</string>
     <string name="wear_translation_remove">%1$s 제거</string>
+
+    <string name="wear_topics">주제</string>
+    <string name="wear_topics_speak">주제 말하기</string>
+    <string name="wear_topics_type">주제 입력</string>
+    <string name="wear_topics_input_label">주제 검색</string>
+    <string name="wear_topics_speak_prompt">주제를 말하세요</string>
+    <string name="wear_topics_no_match">“%1$s”에 대한 주제를 찾을 수 없습니다.</string>
+    <string name="wear_topics_unavailable">주제를 사용할 수 없습니다.</string>
+    <string name="wear_topics_passage_of">%1$d / %2$d</string>
+    <string name="wear_topics_next">다음 구절</string>
+    <string name="wear_topics_end">주제 끝: %1$s개를 읽었습니다.</string>
+    <string name="wear_topics_none_in_edition">워치의 %1$s에는 이 주제의 구절이 없습니다.</string>
+    <string name="wear_topics_start_over">처음부터</string>
+    <string name="wear_topics_all">모든 주제</string>
+    <plurals name="wear_topics_passages">
+        <item quantity="other">%d개 구절</item>
+    </plurals>
 </resources>

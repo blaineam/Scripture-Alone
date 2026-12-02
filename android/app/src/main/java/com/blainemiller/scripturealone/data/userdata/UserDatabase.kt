@@ -71,7 +71,7 @@ class BundledUserDatabase(file: File) : UserDatabase {
     override fun execute(sql: String, vararg args: Any?) = synchronized(connection) {
         connection.prepare(sql).use { statement ->
             bind(statement, args)
-            while (statement.step()) Unit
+            while (statement.step()) {}
         }
     }
 

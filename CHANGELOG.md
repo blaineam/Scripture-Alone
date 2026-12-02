@@ -3,6 +3,14 @@
 ## Unreleased
 
 - **Security hardening from code scanning.** The Android widget clock receiver now ignores any action it is not registered for, and a downloaded user-guide package is checked again to stay inside its staging folder as it is written. Release scripts and a topic-label cleanup got safer pattern handling. No change to what you see.
+- **Android toolchain.** Gradle 9.9.3, Android Gradle Plugin 9.5.3 (built-in Kotlin), Kotlin 2.4.21, Compose BOM 2026.11.01
+  (compiled against API 37.1; the app still targets 36), play-services-wearable 20.0.1 and the other library updates
+  (Navigation, coroutines, serialization, Tink, DataStore, CameraX, Wear tiles, Guava, Robolectric; the JVM test PDF reader now uses
+  PDFBox 3.0.8 and `Loader.loadPDF`; AppSearch moved to the 1.1.0 release). Android only.
+
+- **The watch's Topics screens are now translated** into Spanish, French, Italian, Portuguese, Japanese, Korean and Chinese. They were
+  English-only in those languages (Android lint flagged 14 missing strings). Wear OS only.
+
 - **Fixes a crash in the Wear OS Verse of the Day tile.** If the watch let the tile's service go while a request to draw
   the tile was still on its way, the app ended (RejectedExecutionException, reported through Google Play). The late
   request is now answered like any other. Wear OS only.

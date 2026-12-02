@@ -34,7 +34,7 @@ class CarCatalogTest {
     @Test fun psalmsFoldIntoRunsThatFit() {
         val psalms = CarCatalog.book(BookID.PSALMS, 12)
         assertEquals(listOf("1 – 144", "145 – 150"), psalms.children!!.map { it.title })
-        val runs = psalms.children!![0].children!!
+        val runs = psalms.children[0].children!!
         assertEquals(12, runs.size)
         assertEquals("1 – 12", runs.first().title)
         assertEquals("133 – 144", runs.last().title)
@@ -46,12 +46,12 @@ class CarCatalogTest {
     @Test fun listenOffersTodayAndWhereYouLeftOffAndTestamentsSplitAtMatthew() {
         val root = tree(100)
         assertEquals(listOf("Listen", "Books", "Favorites"), root.children!!.map { it.title })
-        val listen = root.children!![0].children!!
+        val listen = root.children[0].children!!
         assertEquals(CarAction.Today, CarAction.parse(listen[0].id))
         assertEquals("Start a plan in Scripture Alone", listen[0].subtitle)
         assertEquals("John 3", listen[1].subtitle)
         assertEquals("Genesis 1–3", tree(today = "Genesis 1–3").children!![0].children!![0].subtitle)
-        val books = root.children!![1].children!!
+        val books = root.children[1].children!!
         assertEquals(39, books[0].children!!.size)
         assertEquals(27, books[1].children!!.size)
         assertEquals(BookID.REVELATION.displayName, books[1].children!!.last().title)

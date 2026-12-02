@@ -43,4 +43,21 @@
     <string name="wear_remove_favorite">お気に入りから削除</string>
     <string name="wear_translation_remove_header">ウォッチから削除</string>
     <string name="wear_translation_remove">%1$sを削除</string>
+
+    <string name="wear_topics">テーマ</string>
+    <string name="wear_topics_speak">テーマを話す</string>
+    <string name="wear_topics_type">テーマを入力</string>
+    <string name="wear_topics_input_label">テーマを検索</string>
+    <string name="wear_topics_speak_prompt">テーマを話してください</string>
+    <string name="wear_topics_no_match">「%1$s」のテーマは見つかりませんでした。</string>
+    <string name="wear_topics_unavailable">テーマは利用できません。</string>
+    <string name="wear_topics_passage_of">%1$d / %2$d</string>
+    <string name="wear_topics_next">次の箇所</string>
+    <string name="wear_topics_end">このテーマの終わり：%1$s 件を読みました。</string>
+    <string name="wear_topics_none_in_edition">ウォッチの%1$sには、このテーマの箇所がありません。</string>
+    <string name="wear_topics_start_over">最初から</string>
+    <string name="wear_topics_all">すべてのテーマ</string>
+    <plurals name="wear_topics_passages">
+        <item quantity="other">%d 箇所</item>
+    </plurals>
 </resources>

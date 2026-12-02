@@ -454,7 +454,7 @@ internal class PDFBibleReader(private val options: BibleTextExtractor.Options) {
                         glyph.x >= last.x - size * 0.2f && glyph.x - last.right <= size * 1.5f && ratio < 2f
                 }
                 if (continues) {
-                    row!!.add(glyph)
+                    row.add(glyph)
                 } else {
                     current = mutableListOf(glyph).also { rows.add(it) }
                 }

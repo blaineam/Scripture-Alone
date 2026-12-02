@@ -5,7 +5,6 @@ import groovy.json.JsonSlurper
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -49,9 +48,19 @@ val contentKeySeedMasked: String = System.getenv("SA_CONTENT_KEY_SEED").orEmpty(
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        allWarningsAsErrors.set(true)
+    }
+}
+
 android {
     namespace = "com.blainemiller.scripturealone.wear"
-    compileSdk = 36
+    // Compose 1.13 needs the 37.1 minor API level.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         // A Wear OS app shares its phone app's application ID: the Data Layer only connects apps with
@@ -103,22 +112,18 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-        allWarningsAsErrors = true
-    }
     buildFeatures {
         compose = true
         buildConfig = true
     }
 
     // The watch editions and the Verse of the Day list, copied in at build time (`syncWatchData`).
-    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/watchData"))
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/watchData").get().asFile)
     // The launcher icon, copied from the phone app's resources (`syncWatchIcon`) — one icon, one copy.
-    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/watchIcon"))
+    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/watchIcon").get().asFile)
     // The Topics directory's names, descriptions and search words in each language, copied from the phone
     // app's resources (`syncWatchTopics`) — one translation, one copy.
-    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/watchTopics"))
+    sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/watchTopics").get().asFile)
 
     androidResources {
         // SQLite files and sealed packages must be stored uncompressed to be copied out cheaply, as in
@@ -196,16 +201,16 @@ tasks.named("preBuild") { dependsOn(syncWatchData, syncWatchIcon, syncWatchTopic
 dependencies {
     implementation(project(":shared"))
     // The sealed-package reader's Ed25519 and HKDF (compile-only in :shared), as the phone has it.
-    implementation("com.google.crypto.tink:tink-android:1.16.0")
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
 
-    val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.core:core-ktx:1.15.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Compose for Wear OS: the round-screen list, chips, time text and swipe-to-dismiss navigation.
     implementation("androidx.wear.compose:compose-material:1.4.0")
@@ -217,27 +222,27 @@ dependencies {
     // The Verse of the Day tile and complication.
     // Tiles 1.5+: 1.4.1 can throw a SecurityException on Wear OS 5 when targeting API 35+ (Play
     // flagged it on 1,000,002).
-    implementation("androidx.wear.tiles:tiles:1.5.0")
-    implementation("androidx.wear.protolayout:protolayout:1.3.0")
-    implementation("androidx.wear.protolayout:protolayout-material:1.3.0")
-    implementation("androidx.wear.protolayout:protolayout-expression:1.3.0")
-    implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.2.1")
+    implementation("androidx.wear.tiles:tiles:1.6.2")
+    implementation("androidx.wear.protolayout:protolayout:1.4.2")
+    implementation("androidx.wear.protolayout:protolayout-material:1.4.2")
+    implementation("androidx.wear.protolayout:protolayout-expression:1.4.2")
+    implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.3.0")
     // The complications library pulls fragment 1.1.0, which Play reports as outdated.
-    implementation("androidx.fragment:fragment:1.8.5")
-    implementation("com.google.guava:guava:33.3.1-android")
+    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("com.google.guava:guava:33.8.0-android")
 
     // Following the phone's translation and library over the Data Layer.
-    implementation("com.google.android.gms:play-services-wearable:18.2.0")
+    implementation("com.google.android.gms:play-services-wearable:20.0.1")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
     // Screens, activities and services on the JVM (src/test/resources/robolectric.properties pins the SDK).
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
     testImplementation("androidx.test:core-ktx:1.6.1")
     testImplementation("androidx.test.ext:junit:1.2.1")
     testImplementation(composeBom)
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-    testImplementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    testImplementation("org.xerial:sqlite-jdbc:3.54.1.0")
 }
