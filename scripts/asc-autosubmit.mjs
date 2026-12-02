@@ -388,7 +388,8 @@ async function ensureVersion(appId, platform, version, opts) {
 // locale that has a file. Promotional text rides along because a NEW App Store version
 // does not inherit it from its predecessor — 1.6.1 went into review with it blank.
 async function notesByLocale(dir) {
-	const section = (md, key) => { const m = md.match(new RegExp(`^##\\s+${key}\\s*$\\n([\\s\\S]*?)(?=^##\\s+|\\s*$(?![\\s\\S]))`, 'm')); return m ? m[1].replace(/<!--[\s\S]*?-->/g, '').trim() : null; };
+	const dropComments = (s) => { for (let prev; prev !== s;) { prev = s; s = s.replace(/<!--[\s\S]*?-->/g, ''); } return s; };
+	const section = (md, key) => { const m = md.match(new RegExp(`^##\\s+${key}\\s*$\\n([\\s\\S]*?)(?=^##\\s+|\\s*$(?![\\s\\S]))`, 'm')); return m ? dropComments(m[1]).trim() : null; };
 	const out = {}, promo = {};
 	const { readdir } = await import('node:fs/promises');
 	for (const f of await readdir(dir)) {

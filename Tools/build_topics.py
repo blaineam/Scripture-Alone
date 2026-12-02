@@ -467,7 +467,7 @@ def clean_label(text):
     text = re.sub(r"\s+", " ", text).strip()
     # What a removed reference list leaves behind: runs of separators, empty brackets.
     text = re.sub(r"\(\s*[,;:]*\s*\)", "", text)
-    text = re.sub(r"(\s*[,;:]\s*)+(?=[,;:]|$)", "", text)
+    text = re.sub(r"(?:[,;:]\s*)+(?=[,;:]|$)", "", text)
     text = re.sub(r"^[\s,;:.]+|[\s,;:]+$", "", text)
     text = re.sub(r"\s+([,;:.)])", r"\1", text)
     text = re.sub(r"\s+", " ", text).strip()

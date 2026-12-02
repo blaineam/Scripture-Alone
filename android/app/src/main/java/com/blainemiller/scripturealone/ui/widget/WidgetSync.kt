@@ -216,6 +216,11 @@ object WidgetClock {
 
 class WidgetClockReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Only the actions this receiver is registered for (and its own alarm) may redraw the widgets.
+        when (intent.action) {
+            WidgetClock.ACTION_TICK, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> Unit
+            else -> return
+        }
         val app = context.applicationContext
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {

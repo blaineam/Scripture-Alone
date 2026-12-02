@@ -75,9 +75,15 @@ function parseArgs(argv) {
 }
 
 // ── text ──────────────────────────────────────────────────────────────────────────────
+/** Remove HTML comments, repeating so nested pieces cannot recombine into a new comment. */
+function dropComments(s) {
+	for (let prev; prev !== s;) { prev = s; s = s.replace(/<!--[\s\S]*?-->/g, ''); }
+	return s;
+}
+
 function section(md, key) {
 	const m = md.match(new RegExp(`^##\\s+${key}\\s*$\\n([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`, 'm'));
-	return m ? m[1].replace(/<!--[\s\S]*?-->/g, '').trim() : null;
+	return m ? dropComments(m[1]).trim() : null;
 }
 
 function readListings(only) {

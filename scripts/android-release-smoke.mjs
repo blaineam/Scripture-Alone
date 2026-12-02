@@ -138,7 +138,7 @@ function nodes(xml) {
 	return [...xml.matchAll(/<node ([^>]*?)\/?>/g)].map((m) => {
 		const attr = (k) => (m[1].match(new RegExp(` ?${k}="([^"]*)"`)) || [])[1] ?? '';
 		const b = attr('bounds').match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/);
-		const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+		const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 		return {
 			text: unescape(attr('text')), desc: unescape(attr('content-desc')), id: attr('resource-id'), pkg: attr('package'),
 			clickable: attr('clickable') === 'true',

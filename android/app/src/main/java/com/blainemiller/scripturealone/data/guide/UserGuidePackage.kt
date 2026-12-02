@@ -141,7 +141,13 @@ object UserGuidePackage {
         try {
             val images = File(staging, "images")
             if (!images.mkdirs()) throw IOException("can't create $images")
-            for ((name, bytes) in entries) File(staging, name).writeBytes(bytes)
+            val root = staging.canonicalFile
+            for ((name, bytes) in entries) {
+                val target = File(staging, name).canonicalFile
+                // isSafeName already rules out traversal; this keeps the write inside staging regardless.
+                if (!target.path.startsWith(root.path + File.separator)) throw GuideFormatException("unexpected file \"$name\"")
+                target.writeBytes(bytes)
+            }
             sha256?.let { File(staging, SHA_FILE).writeText(it.lowercase()) }
             swap(staging, directory)
         } finally {
