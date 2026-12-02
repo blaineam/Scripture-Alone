@@ -7,7 +7,7 @@
 - **Android toolchain.** Gradle 9.9.3, Android Gradle Plugin 9.5.3 (built-in Kotlin), Kotlin 2.4.21, Compose BOM 2026.11.01
   (compiled against API 37.1; the app still targets 36), play-services-wearable 20.0.1 and the other library updates
   (Navigation, coroutines, serialization, Tink, DataStore, CameraX, Wear tiles, Guava, Robolectric; the JVM test PDF reader now uses
-  PDFBox 3.0.8 and `Loader.loadPDF`; AppSearch moved to the 1.1.0 release). Android only.
+  PDFBox 3.0.8 and `Loader.loadPDF`; AppSearch moved to the 1.1.0 release). The shrunk release builds keep libraries' reflective constructors again (`android.r8.strictFullModeForKeepRules=false`): without it AGP 9 made them crash at launch. Android only.
 
 - **The watch's Topics screens are now translated** into Spanish, French, Italian, Portuguese, Japanese, Korean and Chinese. They were
   English-only in those languages (Android lint flagged 14 missing strings). Wear OS only.
