@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Security hardening from code scanning.** The Android widget clock receiver now ignores any action it is not registered for, and a downloaded user-guide package is checked again to stay inside its staging folder as it is written. Release scripts and a topic-label cleanup got safer pattern handling. No change to what you see.
 - **Fixes a crash in the Wear OS Verse of the Day tile.** If the watch let the tile's service go while a request to draw
   the tile was still on its way, the app ended (RejectedExecutionException, reported through Google Play). The late
   request is now answered like any other. Wear OS only.
