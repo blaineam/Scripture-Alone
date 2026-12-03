@@ -7,6 +7,7 @@ import androidx.wear.tiles.TileService
 import androidx.wear.watchface.complications.datasource.ComplicationDataSourceUpdateRequester
 import com.blainemiller.scripturealone.companion.TranslationChoice
 import com.blainemiller.scripturealone.companion.VerseSnapshot
+import com.blainemiller.scripturealone.companion.LocaleBible
 import com.blainemiller.scripturealone.companion.WatchEditionBuilder
 import com.blainemiller.scripturealone.companion.WearFavorites
 import com.blainemiller.scripturealone.companion.WearImports
@@ -146,6 +147,7 @@ class WatchBible private constructor(private val app: Context) {
 
     init {
         removeProhibitedPackages()
+        seedLocaleEdition()
         val editions = readEditions()
         val (translation, chosen) = resolve(editions)
         _state = MutableStateFlow(state(translation, editions, chosen))
@@ -412,13 +414,51 @@ class WatchBible private constructor(private val app: Context) {
         val available = editions.map { it.id }
         val watch = pick(Keys.CHOICE, Keys.CHOICE_AT)
         val phone = pick(Keys.PHONE, Keys.PHONE_AT)
-        val id = TranslationChoice.resolve(available = available, watch = watch, phone = phone, fallback = BUNDLED.first())
+        // With nothing chosen anywhere, a reader whose language has a Bible of its own opens to it, not to
+        // the English one in the APK (docs/localization.md: no English for the big 8).
+        val local = LocaleBible.forPreferredLanguages(deviceLanguages())?.takeIf { it in available }
+        val id = TranslationChoice.resolve(available = available, watch = watch, phone = phone, fallback = local ?: BUNDLED.first())
         return id to listOfNotNull(watch, phone).any { it.id == id }
     }
 
     private fun pick(id: String, at: String): TranslationChoice.Pick? {
         val value = prefs.getString(id, null) ?: return null
         return TranslationChoice.Pick(value, prefs.getString(at, null)?.toDoubleOrNull() ?: 0.0)
+    }
+
+    /** The device's languages, most preferred first, as BCP 47 tags. */
+    private fun deviceLanguages(): List<String> {
+        val locales = android.os.LocaleList.getDefault()
+        return (0 until locales.size()).map { locales[it].toLanguageTag() }
+    }
+
+    /**
+     * A watch with no phone paired has only the English Bible in its APK, so a Korean reader would see
+     * Scripture in English under a Korean interface. The APK also carries the eight locale Bibles'
+     * compact editions ([LOCALE_ASSETS]); the one for the device's language is copied into the received
+     * editions once — as though the phone had sent it, and replaced when it does — unless the reader
+     * removed it ([Keys.seeded]). Blocking; runs at launch, off the main thread like the rest of init.
+     */
+    private fun seedLocaleEdition() {
+        val id = LocaleBible.forPreferredLanguages(deviceLanguages()) ?: return
+        if (id in BUNDLED || prefs.getBoolean(Keys.seeded(id), false)) return
+        val asset = "$LOCALE_ASSETS/$id.watchdb"
+        try {
+            val target = receivedFile(id)
+            if (!target.exists()) {
+                val dir = target.parentFile ?: return
+                dir.mkdirs()
+                val partial = File(dir, ".${target.name}.partial")
+                app.assets.open(asset).use { input -> partial.outputStream().use { input.copyTo(it, 1 shl 20) } }
+                if (!partial.renameTo(target)) {
+                    partial.delete()
+                    return
+                }
+            }
+            prefs.edit().putBoolean(Keys.seeded(id), true).apply()
+        } catch (e: IOException) {
+            // No such asset in this build, or no room: the phone's copy will do.
+        }
     }
 
     /** The bundled editions, then the received ones by id. */
@@ -591,6 +631,8 @@ class WatchBible private constructor(private val app: Context) {
         fun digest(id: String) = "watch.edition.$id.digest"
         fun abbreviation(id: String) = "watch.edition.$id.abbreviation"
         fun version(id: String) = "watch.edition.$id.version"
+        /** The APK's own copy of a locale Bible was put among the received editions (once, so a removal sticks). */
+        fun seeded(id: String) = "watch.edition.$id.seeded"
         fun import(id: String) = "watch.edition.$id.import"
         /** The digest of an edition the reader removed here, so the same copy isn't taken again. */
         fun removed(id: String) = "watch.edition.$id.removed"
@@ -614,6 +656,9 @@ class WatchBible private constructor(private val app: Context) {
         /** Translations the phone sends, and the watch keeps, as their sealed package. */
         val SEALED = setOf("ASV", "NASB1995", "NASB2020")
         private const val SEALED_SUFFIX = ".sabible"
+
+        /** Where the APK carries the eight locale Bibles' compact editions (`buildWatchLocaleEditions`). */
+        private const val LOCALE_ASSETS = "locale-editions"
 
         /**
          * Where editions the phone sent are kept: the app's files, not its cache, which the system may

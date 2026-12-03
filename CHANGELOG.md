@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.6 (Wear OS)
+
+- **The watch reads Scripture in your language without a phone.** A Korean (or Chinese, Japanese, German, French, Spanish, Portuguese, Italian) watch showed a translated interface over an English Bible until the phone had downloaded and sent that language's Bible, so a watch used alone, or before the phone finished, looked entirely English. The watch app now carries compact editions of all eight languages' Bibles, copies the one for the device's language on first launch and opens to it when no Bible has been chosen; a Bible the phone sends later replaces it, and removing it on the watch keeps it removed. The app grows by about 12 MB to download. Wear OS only.
+
 ## 1.4.4 (Android and Wear OS)
 
 - **Security hardening from code scanning.** The Android widget clock receiver now ignores any action it is not registered for, and a downloaded user-guide package is checked again to stay inside its staging folder as it is written. Release scripts and a topic-label cleanup got safer pattern handling. No change to what you see.

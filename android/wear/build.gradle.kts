@@ -119,6 +119,9 @@ android {
 
     // The watch editions and the Verse of the Day list, copied in at build time (`syncWatchData`).
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/watchData").get().asFile)
+    // The eight locale Bibles' compact editions (`buildWatchLocaleEditions`), so a watch with no phone
+    // paired still reads Scripture in the device's language.
+    sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("generated/watchLocale").get().asFile)
     // The launcher icon, copied from the phone app's resources (`syncWatchIcon`) — one icon, one copy.
     sourceSets["main"].res.srcDir(layout.buildDirectory.dir("generated/watchIcon").get().asFile)
     // The Topics directory's names, descriptions and search words in each language, copied from the phone
@@ -196,7 +199,30 @@ val syncWatchTopics by tasks.registering(Sync::class) {
     }
     into(layout.buildDirectory.dir("generated/watchTopics"))
 }
-tasks.named("preBuild") { dependsOn(syncWatchData, syncWatchIcon, syncWatchTopics) }
+// The big-8 locales' Bibles as compact watch editions (`assets/locale-editions/<ID>.watchdb` — not `.sqlite`, so the APK compresses them), built
+// from the iOS app's full Bibles by the same script that builds the Apple Watch's — one builder, one
+// shape (`kjv_map` and `meta.language` included). A phone's own copy replaces them when it sends one.
+val localeBibleIds = listOf("CUVS", "BUNGO", "LUT1912", "LSG", "RVR1909", "KRV", "BLIVRE", "RIV1927")
+val buildWatchLocaleEditions by tasks.registering {
+    val tool = rootProject.layout.projectDirectory.file("../Tools/build_companion_data.py")
+    val bibles = rootProject.layout.projectDirectory.dir("../ScriptureAlone/Resources/Bibles")
+    val out = layout.buildDirectory.dir("generated/watchLocale/locale-editions")
+    inputs.file(tool)
+    inputs.files(localeBibleIds.map { bibles.file("$it.sqlite") })
+    outputs.dir(out)
+    doLast {
+        val dir = out.get().asFile
+        dir.deleteRecursively()
+        dir.mkdirs()
+        for (id in localeBibleIds) {
+            val process = ProcessBuilder("python3", tool.asFile.path, "--watch-edition", id, File(dir, "$id.watchdb").path)
+                .redirectErrorStream(true).start()
+            val output = process.inputStream.bufferedReader().readText()
+            check(process.waitFor() == 0) { "Building the $id watch edition failed:\n$output" }
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(syncWatchData, syncWatchIcon, syncWatchTopics, buildWatchLocaleEditions) }
 
 dependencies {
     implementation(project(":shared"))

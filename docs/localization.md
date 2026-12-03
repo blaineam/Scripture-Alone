@@ -206,6 +206,12 @@ Day (app, tile, complication) shows the device language's Bible from `DailyVerse
 an adb-pushed LSG edition ("Lire Jean 3", "Psaumes 51:12" for KJV 51:10); the phone→watch transfer itself is
 not yet verified on devices.
 
+Wear OS, no phone paired (2026-12-02): a Korean reviewer saw an English watch — the interface was translated but the
+only Bible in the APK was English. The APK now carries all eight compact editions (`assets/locale-editions/<ID>.watchdb`,
+built at Gradle time by `Tools/build_companion_data.py --watch-edition`); `WatchBible.seedLocaleEdition` copies the
+device language's into `files/editions` once (flag `watch.edition.<ID>.seeded`, so a removal sticks) and it is the
+default translation when nothing is chosen. The phone's copy replaces it when sent.
+
 Next: interface strings (Levi) · Context.sqlite labels · commentary/lexicon gating · Verse of the
 Day per locale · watch + widgets (editions carry `kjv_map`; `BookNames` from the snapshot; Wear OS done,
 phone→watch transfer unverified on devices) ·

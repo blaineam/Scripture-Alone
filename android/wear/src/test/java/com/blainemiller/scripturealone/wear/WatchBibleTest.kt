@@ -15,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -57,6 +58,22 @@ class WatchBibleTest {
         assertFalse("nobody chose it", state.chosen)
         assertTrue(state.editions.single { it.id == state.translation }.bundled)
         assertNotNull("today's verse reads from it", bible().verseOfDay())
+    }
+
+    @Config(qualifiers = "ko")
+    @Test fun aKoreanWatchWithNoPhoneOpensToTheKoreanBible() {
+        val state = bible().state.value
+        assertEquals("KRV", state.translation)
+        assertFalse("nobody chose it", state.chosen)
+        val krv = state.editions.single { it.id == "KRV" }
+        assertEquals("ko", krv.language)
+        assertFalse("it came from the APK's seed, not the bundle", krv.bundled)
+        val verse = bible().edition("KRV").meta["language"]
+        assertEquals("ko", verse)
+    }
+
+    @Test fun anEnglishWatchSeedsNothing() {
+        assertEquals(listOf(WatchBible.BUNDLED.first()), bible().state.value.editions.map { it.id })
     }
 
     @Test fun aHeartShowsAtOnceAndThePhonesSnapshotSettlesIt() {
