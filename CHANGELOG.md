@@ -4,6 +4,10 @@
 
 - **The watch reads Scripture in your language without a phone.** A Korean (or Chinese, Japanese, German, French, Spanish, Portuguese, Italian) watch showed a translated interface over an English Bible until the phone had downloaded and sent that language's Bible, so a watch used alone, or before the phone finished, looked entirely English. The watch app now carries compact editions of all eight languages' Bibles, copies the one for the device's language on first launch and opens to it when no Bible has been chosen; a Bible the phone sends later replaces it, and removing it on the watch keeps it removed. The app grows by about 12 MB to download. The Apple Watch app does the same (about 36 MB more on the watch). A reader who already picked a Bible keeps it.
 
+## 1.4.5 (Android)
+
+- **Lint clean.** Dates, numbers and labels read the live locale and resources, so a language or display-size change while the app is open shows at once. The Activity lookup uses `LocalActivity`, the API 33 string conversion is replaced, byte-order marks in the importers are explicit escapes, and the remaining lint rules that are false positives are suppressed with a reason. Android only.
+
 ## 1.4.4 (Android and Wear OS)
 
 - **Security hardening from code scanning.** The Android widget clock receiver now ignores any action it is not registered for, and a downloaded user-guide package is checked again to stay inside its staging folder as it is written. Release scripts and a topic-label cleanup got safer pattern handling. No change to what you see.

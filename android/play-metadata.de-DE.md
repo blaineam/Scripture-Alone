@@ -53,5 +53,5 @@ Markierungen, Notizen und Favoriten bleiben auf deinem Gerät. Kein Server, kein
 Gebaut, um Menschen zu helfen, Gottes Wort zu studieren und Christus näherzukommen.
 
 ## release_notes
-1.4.4 — Mehr Sicherheit: Das Uhr-Widget ignoriert jetzt alles, worum es nicht gebeten hat, und heruntergeladene Dateien des Benutzerhandbuchs werden beim Speichern erneut geprüft. Die Themen-Bildschirme unter Wear OS sind jetzt auf Spanisch, Französisch, Italienisch, Portugiesisch, Japanisch, Koreanisch und Chinesisch übersetzt. Für die neuesten Android-Werkzeuge aktualisiert.
+1.4.6 — Die Wear OS-App öffnet jetzt auch ohne Smartphone die Bibel in Ihrer Sprache, statt einer englischen Bibel unter übersetzten Menüs. Datumsangaben, Zahlen und Meldungen folgen außerdem sofort Sprach- und Anzeigeänderungen.
 

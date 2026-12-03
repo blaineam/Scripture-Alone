@@ -73,7 +73,7 @@ https://wemiller.com/apps/scripture-alone/
 https://wemiller.com/privacy/
 
 ## release_notes
-1.4.4 — Stronger security: the clock widget now ignores anything it did not ask for, and downloaded User Guide files are checked again as they are saved. The Wear OS Topics screens are now translated into Spanish, French, Italian, Portuguese, Japanese, Korean and Chinese. Updated for the latest Android tools.
+1.4.6 — The Wear OS app now opens to the Bible in your language, even when you use it without your phone, instead of an English Bible under translated menus. Dates, numbers and messages also follow language and display changes right away.
 
 ## data_safety
 <!-- Play Console → App content → Data safety -->

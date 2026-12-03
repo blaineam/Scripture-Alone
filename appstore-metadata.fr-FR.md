@@ -66,7 +66,7 @@ bible,louis segond,darby,kjv,commentaire,méditation,thèmes,anxiété,deuil,ré
 Désormais avec la NASB 2020. Trouvez ce que la Bible dit de ce que vous traversez et étudiez hors ligne avec commentaires, cartes et chronologies. Sans pub, sans compte.
 
 ## whats_new
-1.4.2 — Lorsqu’un téléchargement comme le Commentaire n’est plus proposé à une ancienne version de l’app, l’app indique désormais qu’il faut la mettre à jour au lieu d’afficher une erreur technique. Corrige un plantage rare lorsque votre bibliothèque ne pouvait pas être ouverte.
+1.4.6 — L’app Apple Watch s’ouvre désormais sur la Bible dans votre langue, même sans votre iPhone, au lieu d’une Bible anglaise sous des menus traduits. La Bible que vous aviez choisie est conservée.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/
