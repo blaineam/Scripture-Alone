@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.4.6 (Wear OS)
+## 1.4.6 (Wear OS and Apple Watch)
 
-- **The watch reads Scripture in your language without a phone.** A Korean (or Chinese, Japanese, German, French, Spanish, Portuguese, Italian) watch showed a translated interface over an English Bible until the phone had downloaded and sent that language's Bible, so a watch used alone, or before the phone finished, looked entirely English. The watch app now carries compact editions of all eight languages' Bibles, copies the one for the device's language on first launch and opens to it when no Bible has been chosen; a Bible the phone sends later replaces it, and removing it on the watch keeps it removed. The app grows by about 12 MB to download. Wear OS only.
+- **The watch reads Scripture in your language without a phone.** A Korean (or Chinese, Japanese, German, French, Spanish, Portuguese, Italian) watch showed a translated interface over an English Bible until the phone had downloaded and sent that language's Bible, so a watch used alone, or before the phone finished, looked entirely English. The watch app now carries compact editions of all eight languages' Bibles, copies the one for the device's language on first launch and opens to it when no Bible has been chosen; a Bible the phone sends later replaces it, and removing it on the watch keeps it removed. The app grows by about 12 MB to download. The Apple Watch app does the same (about 36 MB more on the watch). A reader who already picked a Bible keeps it.
 
 ## 1.4.4 (Android and Wear OS)
 

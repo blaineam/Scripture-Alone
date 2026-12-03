@@ -207,7 +207,59 @@ final class WatchBible {
         receivedDirectory.appending(path: sealedIDs.contains(id) ? "\(id).sabible" : "\(id)-Watch.sqlite")
     }
 
+    /// The eight locale Bibles (docs/localization.md) and their languages, in the Translations screen's order.
+    nonisolated static let localeBibles: [(id: String, language: String)] = [
+        ("CUVS", "zh"), ("BUNGO", "ja"), ("LUT1912", "de"), ("LSG", "fr"),
+        ("RVR1909", "es"), ("KRV", "ko"), ("BLIVRE", "pt"), ("RIV1927", "it"),
+    ]
+
+    /// The Bible for the first of the reader's preferred languages that has one, or nil for English and
+    /// every language without one — `AssetPack.bible(forPreferredLanguages:)` on the phone. Simplified
+    /// Chinese only: a Traditional reader is not handed the 和合本 unasked.
+    nonisolated static func localeBibleID(forPreferredLanguages languages: [String]) -> String? {
+        for tag in languages {
+            let language = Locale.Language(identifier: tag)
+            guard let code = language.languageCode?.identifier else { continue }
+            if code == "en" { return nil }
+            if code == "zh" {
+                let script = language.script?.identifier ?? language.maximalIdentifier
+                    .split(separator: "-").dropFirst().first.map(String.init)
+                if script == "Hans" { return "CUVS" }
+                continue
+            }
+            if let match = localeBibles.first(where: { $0.language == code }) { return match.id }
+        }
+        return nil
+    }
+
+    /// A watch used alone carries only the English NASB 2020, so a Korean reader would see Scripture in
+    /// English under a Korean interface. The app also carries the eight locale Bibles' compact editions
+    /// (`locale-editions/<ID>.watchdb`, built by the target's script); the one for the device's language
+    /// is copied among the received editions once — as though the phone had sent it, and replaced when it
+    /// does — unless the reader removed it (`Keys.seeded`).
+    private func seedLocaleEdition() {
+        guard let id = Self.localeBibleID(forPreferredLanguages: Locale.preferredLanguages),
+              !Self.bundledIDs.contains(id), !defaults.bool(forKey: Keys.seeded(id)) else { return }
+        let destination = Self.receivedURL(for: id)
+        if !FileManager.default.fileExists(atPath: destination.path) {
+            guard let source = Bundle.main.url(forResource: id, withExtension: "watchdb", subdirectory: "locale-editions")
+                    ?? Bundle.main.url(forResource: id, withExtension: "watchdb") else { return }
+            let partial = destination.deletingLastPathComponent().appending(path: ".\(id).partial")
+            try? FileManager.default.removeItem(at: partial)
+            do {
+                try FileManager.default.copyItem(at: source, to: partial)
+                try? FileManager.default.removeItem(at: destination)
+                try FileManager.default.moveItem(at: partial, to: destination)
+            } catch {
+                try? FileManager.default.removeItem(at: partial)
+                return
+            }
+        }
+        defaults.set(true, forKey: Keys.seeded(id))
+    }
+
     func reloadEditions() {
+        seedLocaleEdition()
         // However one arrived — an older phone app, a restore — a package licensed off wearables goes.
         for removed in WearableLicence.removeProhibitedPackages(in: Self.receivedDirectory) {
             let id = removed.deletingPathExtension().lastPathComponent
@@ -329,7 +381,11 @@ final class WatchBible {
         if let id = defaults.string(forKey: Keys.phone), available.contains(id) {
             candidates.append((id, defaults.double(forKey: Keys.phoneAt)))
         }
+        // With nothing chosen anywhere, a reader whose language has a Bible of its own opens to it, not to
+        // the English one in the app (docs/localization.md: no English for the big 8).
+        let local = Self.localeBibleID(forPreferredLanguages: Locale.preferredLanguages).flatMap { available.contains($0) ? $0 : nil }
         let pick = candidates.max { $0.at < $1.at }?.id
+            ?? local
             ?? (available.contains(Self.fallback) ? Self.fallback : editions.first?.id ?? Self.fallback)
         if pick != translation || store == nil {
             translation = pick
@@ -386,6 +442,8 @@ final class WatchBible {
         static let phoneAt = "watch.translation.phoneAt"
         static let phoneNotForWatch = "watch.translation.phoneNotForWatch"
         static let phoneLabel = "watch.translation.phoneLabel"
+        /// The app's own copy of a locale Bible was put among the received editions (once, so a removal sticks).
+        static func seeded(_ id: String) -> String { "watch.edition.\(id).seeded" }
     }
 
     /// How the Bible on the watch numbers its verses against the KJV keys marks are stored under —

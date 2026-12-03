@@ -211,6 +211,8 @@ only Bible in the APK was English. The APK now carries all eight compact edition
 built at Gradle time by `Tools/build_companion_data.py --watch-edition`); `WatchBible.seedLocaleEdition` copies the
 device language's into `files/editions` once (flag `watch.edition.<ID>.seeded`, so a removal sticks) and it is the
 default translation when nothing is chosen. The phone's copy replaces it when sent.
+The Apple Watch app does the same (`WatchBible.seedLocaleEdition`, `locale-editions/<ID>.watchdb` built by a postCompileScript
+in `project.yml`; flag `watch.edition.<ID>.seeded`). Simulator-verified on a clean install in Korean (John 14:27 in the 개역한글).
 
 Next: interface strings (Levi) · Context.sqlite labels · commentary/lexicon gating · Verse of the
 Day per locale · watch + widgets (editions carry `kjv_map`; `BookNames` from the snapshot; Wear OS done,

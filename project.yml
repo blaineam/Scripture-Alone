@@ -335,6 +335,18 @@ targets:
           [ "$CONFIGURATION" = "Debug" ] || exit 0
           cp -f "$SRCROOT/ScriptureAloneWatch/Resources/BSB-Watch.sqlite" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
           true
+      # The eight locale Bibles' compact editions, so a watch used alone reads Scripture in the device's
+      # language (WatchBible.seedLocaleEdition). Built from the full Bibles by the same script as the
+      # phone-sent editions' shape (`kjv_map`, `meta.language`); `.watchdb`, not `.sqlite`, so nothing
+      # mistakes them for the excluded Resources/*-Watch.sqlite files.
+      - name: Build the locale Bibles' watch editions
+        basedOnDependencyAnalysis: false
+        script: |
+          DEST="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/locale-editions"
+          mkdir -p "$DEST"
+          for ID in CUVS BUNGO LUT1912 LSG RVR1909 KRV BLIVRE RIV1927; do
+            python3 "$SRCROOT/Tools/build_companion_data.py" --watch-edition "$ID" "$DEST/$ID.watchdb" || exit 1
+          done
       - name: Strip xattrs (codesign workaround)
         basedOnDependencyAnalysis: false
         script: |
