@@ -1,0 +1,462 @@
+{
+ "targets": [
+  {
+   "key": "iphone-duo-cover",
+   "device": "${DEVICE_DUO_COVER}",
+   "boot": false,
+   "prepare": true,
+   "appearance": "light",
+   "baseArgs": "-AppleLanguages ({lang}) -AppleLocale {locale}",
+   "guard": {
+    "appName": "Scripture Alone",
+    "strip": 0.032
+   },
+   "content": true,
+   "app": "com.blainemiller.ScriptureAlone",
+   "locales": "${HANK_LOCALES}",
+   "base": ${HANK_BASE},
+   "scenes": [
+    {
+     "name": "reader",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene reader"
+      }
+     ]
+    },
+    {
+     "name": "topics",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene topics"
+      }
+     ]
+    },
+    {
+     "name": "study",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene study"
+      }
+     ]
+    },
+    {
+     "name": "maps",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene maps"
+      }
+     ]
+    },
+    {
+     "name": "sermon-notes",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene sermon-notes"
+      }
+     ]
+    },
+    {
+     "name": "highlights",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene highlights"
+      }
+     ]
+    },
+    {
+     "name": "listen",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene listen"
+      }
+     ]
+    },
+    {
+     "name": "themes",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme black -screenshotScene themes"
+      }
+     ]
+    },
+    {
+     "name": "share",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -share.template dawn -share.aspect square -screenshotScene share"
+      }
+     ]
+    },
+    {
+     "name": "jump",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene jump"
+      }
+     ]
+    }
+   ],
+   "beforeSet": "Tools/hank_before_set.sh ios",
+   "localeVars": {
+    "default": {
+     "bible": "${ENGLISH_BIBLE}"
+    },
+    "zh-Hans": {
+     "bible": "CUVS"
+    },
+    "ja": {
+     "bible": "BUNGO"
+    },
+    "de-DE": {
+     "bible": "LUT1912"
+    },
+    "fr-FR": {
+     "bible": "LSG"
+    },
+    "es-ES": {
+     "bible": "RVR1909"
+    },
+    "ko": {
+     "bible": "KRV"
+    },
+    "pt-BR": {
+     "bible": "BLIVRE"
+    },
+    "it": {
+     "bible": "RIV1927"
+    }
+   }
+  },
+  {
+   "key": "iphone-duo-inner",
+   "device": "${DEVICE_DUO_INNER}",
+   "boot": false,
+   "prepare": true,
+   "appearance": "light",
+   "baseArgs": "-AppleLanguages ({lang}) -AppleLocale {locale}",
+   "guard": {
+    "appName": "Scripture Alone",
+    "strip": 0.032
+   },
+   "content": true,
+   "app": "com.blainemiller.ScriptureAlone",
+   "locales": "${HANK_LOCALES}",
+   "base": ${HANK_BASE},
+   "scenes": [
+    {
+     "name": "reader",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene reader"
+      }
+     ]
+    },
+    {
+     "name": "topics",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene topics"
+      }
+     ]
+    },
+    {
+     "name": "study",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene study"
+      }
+     ]
+    },
+    {
+     "name": "maps",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene maps"
+      }
+     ]
+    },
+    {
+     "name": "sermon-notes",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene sermon-notes"
+      }
+     ]
+    },
+    {
+     "name": "highlights",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene highlights"
+      }
+     ]
+    },
+    {
+     "name": "listen",
+     "settleMs": 9000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene listen"
+      }
+     ]
+    },
+    {
+     "name": "themes",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme black -screenshotScene themes"
+      }
+     ]
+    },
+    {
+     "name": "share",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -share.template dawn -share.aspect square -screenshotScene share"
+      }
+     ]
+    },
+    {
+     "name": "jump",
+     "settleMs": 6000,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene jump"
+      }
+     ]
+    }
+   ],
+   "beforeSet": "Tools/hank_before_set.sh ios",
+   "localeVars": {
+    "default": {
+     "bible": "${ENGLISH_BIBLE}"
+    },
+    "zh-Hans": {
+     "bible": "CUVS"
+    },
+    "ja": {
+     "bible": "BUNGO"
+    },
+    "de-DE": {
+     "bible": "LUT1912"
+    },
+    "fr-FR": {
+     "bible": "LSG"
+    },
+    "es-ES": {
+     "bible": "RVR1909"
+    },
+    "ko": {
+     "bible": "KRV"
+    },
+    "pt-BR": {
+     "bible": "BLIVRE"
+    },
+    "it": {
+     "bible": "RIV1927"
+    }
+   }
+  }
+ ],
+ "scenes": [
+  {
+   "name": "reader",
+   "settleMs": 6000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene reader"
+    }
+   ]
+  },
+  {
+   "name": "topics",
+   "settleMs": 9000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene topics"
+    }
+   ]
+  },
+  {
+   "name": "study",
+   "settleMs": 6000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene study"
+    }
+   ]
+  },
+  {
+   "name": "maps",
+   "settleMs": 9000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene maps"
+    }
+   ]
+  },
+  {
+   "name": "sermon-notes",
+   "settleMs": 9000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene sermon-notes"
+    }
+   ]
+  },
+  {
+   "name": "highlights",
+   "settleMs": 6000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene highlights"
+    }
+   ]
+  },
+  {
+   "name": "listen",
+   "settleMs": 9000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene listen"
+    }
+   ]
+  },
+  {
+   "name": "themes",
+   "settleMs": 6000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme black -screenshotScene themes"
+    }
+   ]
+  },
+  {
+   "name": "share",
+   "settleMs": 6000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -share.template dawn -share.aspect square -screenshotScene share"
+    }
+   ]
+  },
+  {
+   "name": "jump",
+   "settleMs": 6000,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.ScriptureAlone -inMemoryStore -seedDemoLibrary {locale_args} -translation {bible} -reader.theme light -screenshotScene jump"
+    }
+   ]
+  }
+ ]
+}
