@@ -34,6 +34,7 @@ import androidx.wear.watchface.complications.datasource.TimeInterval
 import androidx.wear.watchface.complications.datasource.TimelineEntry
 import com.blainemiller.scripturealone.companion.ScriptureLink
 import com.blainemiller.scripturealone.companion.VersePalette
+import com.blainemiller.scripturealone.data.daily.DailyVerse
 import com.blainemiller.scripturealone.data.daily.DailyVerseCatalog
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -145,9 +146,16 @@ class VerseComplicationService : SuspendingTimelineComplicationDataSourceService
         )
     }
 
-    override fun getPreviewData(type: ComplicationType): ComplicationData? =
-        WatchDaily.catalog(this)?.verses?.firstOrNull { it.ref == "19023001-19023001" }
-            ?.let { data(type, WatchVerseOfDay(it, DailyVerseCatalog.FALLBACK_TRANSLATION)) }
+    /**
+     * Called by the platform on the main thread, so it must not read storage or wait on a lock: Play
+     * vitals reported an ANR in this service. The catalog is used only if already in memory; otherwise
+     * a built-in Psalm 23:1 stands in.
+     */
+    override fun getPreviewData(type: ComplicationType): ComplicationData? {
+        val verse = WatchDaily.ifReady()?.verses?.firstOrNull { it.ref == PREVIEW_REF }
+            ?: DailyVerse(ref = PREVIEW_REF, theme = "", text = mapOf(DailyVerseCatalog.FALLBACK_TRANSLATION to PREVIEW_TEXT))
+        return data(type, WatchVerseOfDay(verse, DailyVerseCatalog.FALLBACK_TRANSLATION))
+    }
 
     private fun data(type: ComplicationType, verse: WatchVerseOfDay): ComplicationData? {
         val description = PlainComplicationText.Builder(getString(R.string.wear_complication_content_description, verse.reference)).build()
@@ -174,6 +182,9 @@ class VerseComplicationService : SuspendingTimelineComplicationDataSourceService
     }
 
     companion object {
+        private const val PREVIEW_REF = "19023001-19023001"
+        private const val PREVIEW_TEXT = "Jehovah is my shepherd; I shall not want."
+
         fun tapAction(context: Context, link: String): PendingIntent = PendingIntent.getActivity(
             context, link.hashCode(),
             Intent(Intent.ACTION_VIEW, Uri.parse(link), context, MainActivity::class.java)

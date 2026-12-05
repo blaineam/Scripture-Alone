@@ -690,6 +690,9 @@ class WatchBible private constructor(private val app: Context) {
 object WatchDaily {
     @Volatile private var cached: DailyVerseCatalog? = null
 
+    /** The catalog if it has already been read, without touching storage or the lock — safe on the main thread. */
+    fun ifReady(): DailyVerseCatalog? = cached
+
     fun catalog(context: Context): DailyVerseCatalog? = cached ?: synchronized(this) {
         cached ?: try {
             context.assets.open(DailyVerseCatalog.ASSET_NAME).use { it.readBytes().decodeToString() }

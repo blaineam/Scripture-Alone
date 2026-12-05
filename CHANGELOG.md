@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.7 (Wear OS)
+
+- **Wear OS: complication ANR.** Play vitals reported an ANR in the Verse of the Day complication. The platform asks for the picker preview on the main thread, and that read the verse list from storage under a lock the real data request can hold. The preview now uses the list only if it is already in memory and otherwise shows a built-in Psalm 23:1, so it never waits. A test holds the lock from another thread and checks the preview still returns. Wear OS only.
+
 ## 1.4.6 (Wear OS and Apple Watch)
 
 - **The watch reads Scripture in your language without a phone.** A Korean (or Chinese, Japanese, German, French, Spanish, Portuguese, Italian) watch showed a translated interface over an English Bible until the phone had downloaded and sent that language's Bible, so a watch used alone, or before the phone finished, looked entirely English. The watch app now carries compact editions of all eight languages' Bibles, copies the one for the device's language on first launch and opens to it when no Bible has been chosen; a Bible the phone sends later replaces it, and removing it on the watch keeps it removed. The app grows by about 12 MB to download. The Apple Watch app does the same (about 36 MB more on the watch). A reader who already picked a Bible keeps it.
