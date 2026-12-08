@@ -200,6 +200,7 @@ export default {
       type: 'cmd',
       cmd: 'node',
       args: ['scripts/android-release-smoke.mjs'],
+      lease: 'emu',
       secrets: ['SA_CONTENT_KEY_SEED'],
       env: {
         JAVA_HOME: '/opt/homebrew/opt/openjdk@17',

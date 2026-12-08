@@ -205,7 +205,10 @@ function alive(step) {
 // ── the run ─────────────────────────────────────────────────────────────────────────────────────
 async function main() {
 	const given = process.argv.find((x) => x.startsWith('--apk='))?.slice(6);
-	if (!given && !args.has('--no-build')) await gradle([':app:assembleRelease', '-PdebugSignedRelease', '-PsideloadApk', '-PappIdSuffix=smoke']);
+	// The licensed translations only open with the release seed. Without it, smoke the same R8 build minus them.
+	const unlicensed = process.env.SA_CONTENT_KEY_SEED ? [] : ['-PsaNoLicensed=true'];
+	if (unlicensed.length) log('SA_CONTENT_KEY_SEED is not set: building without the licensed translations');
+	if (!given && !args.has('--no-build')) await gradle([':app:assembleRelease', '-PdebugSignedRelease', '-PsideloadApk', '-PappIdSuffix=smoke', ...unlicensed]);
 	if (!given) checkR8();
 	const apk = given || join(ANDROID, 'app/build/outputs/apk/release/app-release.apk');
 	if (!existsSync(apk)) fail(`no ${apk}`);
