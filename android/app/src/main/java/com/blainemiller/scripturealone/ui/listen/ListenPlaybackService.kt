@@ -273,7 +273,7 @@ internal fun voiceItem(item: MediaItem): MediaItem {
     val extras = request.extras
     val phrases = VoiceQuery.candidates(request.searchQuery, VoiceQuery.extraKeys.associateWith { extras?.getString(it) })
     // What the assistant actually said, for when a request isn't understood (adb logcat -s SAVoice).
-    android.util.Log.d("SAVoice", "heard query=${request.searchQuery} extraKeys=${extras?.keySet()?.toList()} phrases=$phrases")
+    if (com.blainemiller.scripturealone.BuildConfig.DEBUG) android.util.Log.d("SAVoice", "heard query=${request.searchQuery} extraKeys=${extras?.keySet()?.toList()} phrases=$phrases")
     return item.buildUpon().setMediaId(CarAction.spokenId(phrases)).build()
 }
 

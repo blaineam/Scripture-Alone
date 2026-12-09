@@ -26,6 +26,21 @@ fun interface PlanFetcher {
     data class Response(val code: Int, val body: String, val headers: Map<String, String> = emptyMap())
 }
 
+/** At most 16 MB of a feed a stranger's site sends: a page or feed is far smaller, and an endless body must not fill memory. */
+private const val MAX_FEED_BYTES = 16 * 1024 * 1024
+
+private fun readCapped(input: java.io.InputStream): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(16 * 1024)
+    while (true) {
+        val n = input.read(buffer)
+        if (n < 0) break
+        out.write(buffer, 0, n)
+        if (out.size() > MAX_FEED_BYTES) throw IOException("The response is too large")
+    }
+    return out.toByteArray()
+}
+
 class HttpUrlFetcher : PlanFetcher {
     override fun fetchBytes(url: String): ByteArray {
         val c = URL(url).openConnection() as HttpURLConnection
@@ -33,7 +48,7 @@ class HttpUrlFetcher : PlanFetcher {
             c.connectTimeout = 20_000
             c.readTimeout = 60_000
             if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
-            return c.inputStream.use { it.readBytes() }
+            return c.inputStream.use { readCapped(it) }
         } finally {
             c.disconnect()
         }
@@ -47,7 +62,7 @@ class HttpUrlFetcher : PlanFetcher {
             c.setRequestProperty("Accept", "application/json, application/rss+xml, application/xml;q=0.9")
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
-            val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            val body = stream?.use { String(readCapped(it), Charsets.UTF_8) }.orEmpty()
             val headers = c.headerFields.filterKeys { it != null }.mapKeys { it.key.lowercase() }.mapValues { it.value.firstOrNull().orEmpty() }
             return PlanFetcher.Response(code, body, headers)
         } finally {

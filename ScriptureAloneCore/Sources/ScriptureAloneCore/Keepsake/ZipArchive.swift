@@ -1,3 +1,4 @@
+import Compression
 import Foundation
 
 /// A deliberately small ZIP reader and writer, so a keepsake stays a file anyone can open with
@@ -29,6 +30,10 @@ public enum ZipArchive {
 
     /// Entries larger than this are refused when reading (a guard against decompression bombs).
     public static let maximumEntrySize = 256 * 1024 * 1024
+
+    /// The most a whole archive may expand to when read. A keepsake is JSON; this keeps many
+    /// entries, each under the per-entry limit, from adding up to a memory bomb.
+    public static let maximumTotalSize = 256 * 1024 * 1024
 
     // MARK: Writing
 
@@ -108,6 +113,7 @@ public enum ZipArchive {
 
         var result: [String: Data] = [:]
         var cursor = centralOffset
+        var declaredTotal = 0
         for _ in 0..<count {
             guard cursor + 46 <= bytes.count, bytes.le32(at: cursor) == 0x0201_4B50 else { throw ZipError.truncated }
             let method = bytes.le16(at: cursor + 10)
@@ -124,6 +130,8 @@ public enum ZipArchive {
 
             if name.hasSuffix("/") { continue }
             guard size <= maximumEntrySize, compressedSize <= maximumEntrySize else { throw ZipError.entryTooLarge(name) }
+            declaredTotal += size
+            guard declaredTotal <= maximumTotalSize else { throw ZipError.entryTooLarge(name) }
 
             guard localOffset + 30 <= bytes.count, bytes.le32(at: localOffset) == 0x0403_4B50 else { throw ZipError.truncated }
             let localName = Int(bytes.le16(at: localOffset + 26))
@@ -137,7 +145,7 @@ public enum ZipArchive {
             case 0:
                 contents = stored
             case 8:
-                guard let inflated = try? (stored as NSData).decompressed(using: .zlib) as Data,
+                guard let inflated = inflate(stored, limit: size),
                       inflated.count == size else { throw ZipError.checksumMismatch(name) }
                 contents = inflated
             default:
@@ -159,6 +167,45 @@ public enum ZipArchive {
         let time = UInt16((c.hour ?? 0) << 11 | (c.minute ?? 0) << 5 | (c.second ?? 0) / 2)
         let day = UInt16((year - 1980) << 9 | (c.month ?? 1) << 5 | (c.day ?? 1))
         return (time, day)
+    }
+
+    /// Raw DEFLATE, inflated in chunks. It stops as soon as the output passes `limit` (the size the
+    /// entry declared), so a header that lies about the size cannot make it inflate a bomb in full;
+    /// the size check that follows then fails. Nil when the stream is invalid or ends early.
+    private static func inflate(_ input: Data, limit: Int) -> Data? {
+        let stream = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
+        defer { stream.deallocate() }
+        guard compression_stream_init(stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB) == COMPRESSION_STATUS_OK else {
+            return nil
+        }
+        defer { compression_stream_destroy(stream) }
+
+        let chunk = 64 * 1024
+        let buffer = UnsafeMutablePointer<UInt8>.allocate(capacity: chunk)
+        defer { buffer.deallocate() }
+        var output = Data()
+        return input.withUnsafeBytes { (source: UnsafeRawBufferPointer) -> Data? in
+            let empty = UnsafeMutablePointer<UInt8>.allocate(capacity: 1)
+            defer { empty.deallocate() }
+            stream.pointee.src_ptr = UnsafePointer(source.bindMemory(to: UInt8.self).baseAddress ?? UnsafePointer(empty))
+            stream.pointee.src_size = source.count
+            while true {
+                stream.pointee.dst_ptr = buffer
+                stream.pointee.dst_size = chunk
+                let status = compression_stream_process(stream, Int32(COMPRESSION_STREAM_FINALIZE.rawValue))
+                let produced = chunk - stream.pointee.dst_size
+                if produced > 0 { output.append(buffer, count: produced) }
+                if output.count > limit { return output }
+                switch status {
+                case COMPRESSION_STATUS_END:
+                    return output
+                case COMPRESSION_STATUS_OK:
+                    if produced == 0, stream.pointee.src_size == 0 { return nil }
+                default:
+                    return nil
+                }
+            }
+        }
     }
 }
 

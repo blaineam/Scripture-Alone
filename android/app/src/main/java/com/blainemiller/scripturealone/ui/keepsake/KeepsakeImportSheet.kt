@@ -74,7 +74,18 @@ fun KeepsakeImportSheet(model: ReaderViewModel, uri: Uri, palette: ReaderPalette
     LaunchedEffect(uri) {
         phase = withContext(Dispatchers.IO) {
             try {
-                val data = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                // A keepsake is a few kilobytes of JSON; a file this large is not one, and must not fill memory.
+                val data = context.contentResolver.openInputStream(uri)?.use { input ->
+                    val out = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(16 * 1024)
+                    while (true) {
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        out.write(buffer, 0, n)
+                        if (out.size() > 128 * 1024 * 1024) throw KeepsakeException.NotAKeepsake()
+                    }
+                    out.toByteArray()
+                }
                     ?: throw KeepsakeException.NotAKeepsake()
                 val manifest = KeepsakeArchive.peek(data)
                 if (manifest.isEncrypted) Phase.Locked(manifest, data) else Phase.Ready(KeepsakeArchive.decode(data))

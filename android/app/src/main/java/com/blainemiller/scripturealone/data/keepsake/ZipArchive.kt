@@ -30,6 +30,9 @@ object ZipArchive {
     /** Entries larger than this are refused when reading (a guard against decompression bombs). */
     const val MAXIMUM_ENTRY_SIZE = 256 * 1024 * 1024
 
+    /** The most a whole archive may expand to when read: many entries under the per-entry limit must not add up to a memory bomb. */
+    const val MAXIMUM_TOTAL_SIZE = 256L * 1024 * 1024
+
     fun write(entries: List<Entry>): ByteArray {
         val output = ByteArrayOutputStream()
         val central = ByteArrayOutputStream()
@@ -104,6 +107,7 @@ object ZipArchive {
 
         val result = LinkedHashMap<String, ByteArray>()
         var cursor = centralOffset
+        var declaredTotal = 0L
         repeat(count) {
             if (cursor < 0 || cursor + 46 > bytes.size || bytes.le32(cursor.toInt()) != 0x0201_4B50L) throw ZipException.Truncated()
             val at = cursor.toInt()
@@ -121,6 +125,8 @@ object ZipArchive {
 
             if (name.endsWith("/")) return@repeat
             if (size > MAXIMUM_ENTRY_SIZE || compressedSize > MAXIMUM_ENTRY_SIZE) throw ZipException.EntryTooLarge(name)
+            declaredTotal += size
+            if (declaredTotal > MAXIMUM_TOTAL_SIZE) throw ZipException.EntryTooLarge(name)
 
             if (localOffset + 30 > bytes.size || bytes.le32(localOffset.toInt()) != 0x0403_4B50L) throw ZipException.Truncated()
             val local = localOffset.toInt()
