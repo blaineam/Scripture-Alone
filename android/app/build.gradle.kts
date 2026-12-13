@@ -311,7 +311,7 @@ tasks.named("preBuild") { dependsOn(syncLocalPackData) }
 dependencies {
     // The canon, verse keys, Verse of the Day and the widget snapshot — shared with the Wear OS app.
     implementation(project(":shared"))
-    val composeBom = platform("androidx.compose:compose-bom:2026.11.01")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-tooling-preview")
@@ -389,7 +389,7 @@ dependencies {
     // The car's side of the media library: a MediaBrowser (ui/listen/CarLibraryServiceTest).
     androidTestImplementation("androidx.media3:media3-session:1.5.1")
     // The legacy browser a car and the assistant connect with (CarVoiceServiceTest).
-    androidTestImplementation("androidx.media:media:1.7.0")
+    androidTestImplementation("androidx.media:media:1.8.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // The host activity createComposeRule needs (VerseNodesTest); debug builds only.
     debugImplementation("androidx.compose.ui:ui-test-manifest")

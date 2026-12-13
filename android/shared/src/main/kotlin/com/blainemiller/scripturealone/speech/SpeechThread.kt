@@ -110,7 +110,7 @@ class SpeechThread<E : Any>(
     private fun drain() {
         while (true) {
             val request = next() ?: return
-            runCatching { perform(request) }
+            attempt { perform(request) }
         }
     }
 
@@ -157,10 +157,10 @@ class SpeechThread<E : Any>(
                 engine = null
                 ready = false
                 if (current != null) {
-                    if (wasReady) runCatching { stop(current) }
-                    runCatching { release(current) }
+                    if (wasReady) attempt { stop(current) }
+                    attempt { release(current) }
                 }
-                waitingForInit.toList().also { waitingForInit.clear() }.forEach { runCatching { it(null) } }
+                waitingForInit.toList().also { waitingForInit.clear() }.forEach { attempt { it(null) } }
             }
         }
     }
@@ -170,7 +170,7 @@ class SpeechThread<E : Any>(
         val build = ++builds
         val built = runCatching {
             // The engine calls back on a thread of its own; closed meanwhile, there's nothing to tell.
-            create { ok -> runCatching { executor.execute { initialized(build, ok) } } }
+            create { ok -> attempt { executor.execute { initialized(build, ok) } } }
         }.getOrNull()
         if (built == null) {
             waitingForInit.toList().also { waitingForInit.clear() }.forEach { it(null) }
@@ -187,15 +187,20 @@ class SpeechThread<E : Any>(
             ready = true
         } else {
             engine = null
-            runCatching { release(current) }
+            attempt { release(current) }
         }
         val waiting = waitingForInit.toList()
         waitingForInit.clear()
-        for (callback in waiting) runCatching { callback(if (ok) current else null) }
+        for (callback in waiting) attempt { callback(if (ok) current else null) }
         // Whatever queued up behind the init runs now.
         val resume = synchronized(lock) {
             if (draining || pending.isEmpty()) false else { draining = true; true }
         }
         if (resume) drain()
     }
+}
+
+/** Runs a step whose failure must not stop the speech thread; the outcome is deliberately dropped. */
+private inline fun attempt(block: () -> Unit) {
+    try { block() } catch (_: Throwable) {}
 }
