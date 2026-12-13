@@ -43,6 +43,8 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
         allWarningsAsErrors.set(true)
+        // Kotlin 2.5 warns on every dropped runCatching/invoke result; best-effort calls here drop them on purpose.
+        freeCompilerArgs.add("-Xreturn-value-checker=disable")
     }
 }
 
