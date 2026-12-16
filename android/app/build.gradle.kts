@@ -383,7 +383,7 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     // Reads ASV.sqlite — the plaintext the sealed ASV was built from — as the tests' ground truth.
-    testImplementation("org.xerial:sqlite-jdbc:3.54.1.0")
+    testImplementation("org.xerial:sqlite-jdbc:3.55.0.0")
     // The PDF reader's glyphs on the JVM: the PDFBox 3 (pdfbox-android has no 3.x release; its 2.0.27 port reads the same glyphs).
     testImplementation("org.apache.pdfbox:pdfbox:3.0.8")
     androidTestImplementation(composeBom)
