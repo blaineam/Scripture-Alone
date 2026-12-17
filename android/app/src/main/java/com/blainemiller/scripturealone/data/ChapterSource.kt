@@ -295,6 +295,16 @@ object BundledTranslations {
     /** What a fresh install opens to: the NASB 2020 when this build ships it, else the ASV. */
     val DEFAULT: String = if (LICENSED_NASB in LICENSED) LICENSED_NASB else FALLBACK
 
+    /**
+     * Whether [id] can be opened without a download: anything not delivered as an asset pack (imports,
+     * online, the licensed NASB 2020 in the base module), or a pack that is on the device. Cheap.
+     */
+    fun isOnDevice(context: Context, id: String): Boolean {
+        val pack = AssetPack.forTranslation(id) ?: return true
+        if (!AssetLibrary.isAttached) AssetLibrary.attach(context)
+        return AssetLibrary.isOnDevice(pack)
+    }
+
     /** Everything the reader can switch to right now: [bundled], then imported, then online. */
     val ids: List<String> get() = bundled + TranslationLibrary.addedIds
 

@@ -107,7 +107,8 @@ object WidgetSync {
         watchHeldReports(app)
 
         val library = WidgetContent.sources(app).flatMapLatest { it.library }
-        combine(library, settings.map { it.translation }.distinctUntilChanged(), ::Pair)
+        // Also when a pack lands, so a snapshot that fell back to the BSB is rebuilt in the right Bible.
+        combine(library, settings.map { it.translation }.distinctUntilChanged(), readyBibles) { library, translation, _ -> library to translation }
             .debounce(1_000)
             .onEach { (library, translation) -> refresh(app, library, translation) }
             .launchIn(scope)

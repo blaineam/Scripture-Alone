@@ -188,8 +188,19 @@ object WidgetSnapshots {
      * translation isn't one the app can read offline (an online translation's text may not be stored).
      * Blocks on disk and decryption; call off the main thread.
      */
-    fun build(context: Context, library: WidgetLibrary, readerTranslation: String, now: Instant = Instant.now()): VerseSnapshot {
-        val translation = readerTranslation.takeIf { it in offlineTranslations() } ?: BundledTranslations.DEFAULT
+    fun build(
+        context: Context,
+        library: WidgetLibrary,
+        readerTranslation: String,
+        now: Instant = Instant.now(),
+        onDevice: (String) -> Boolean = { BundledTranslations.isOnDevice(context, it) },
+    ): VerseSnapshot {
+        // An on-demand pack the reader hasn't downloaded (the ASV in a build without the licensed
+        // Bibles, a locale Bible) can't be read, so fall through the default to the BSB, which is
+        // install-time and always here.
+        val offline = offlineTranslations()
+        val translation = listOf(readerTranslation, BundledTranslations.DEFAULT, BundledTranslations.FALLBACK, "BSB")
+            .firstOrNull { it in offline && onDevice(it) } ?: "BSB"
         val source = BundledTranslations.source(context, translation)
         val numbering = source.numbering
         val chapters = HashMap<ChapterRef, List<ChapterVerse>>()
