@@ -53,5 +53,5 @@ Subrayados, notas y favoritos se quedan en tu dispositivo. Sin servidor ni cuent
 Hecha para ayudar a estudiar la Palabra de Dios y acercarse más a Cristo.
 
 ## release_notes
-1.4.6 — La app de Wear OS ahora abre la Biblia en tu idioma, incluso sin tu teléfono, en lugar de una Biblia en inglés bajo menús traducidos. Las fechas, los números y los mensajes también siguen al instante los cambios de idioma y de pantalla.
+1.4.7 — Corrige un cierre inesperado que podía ocurrir cuando el widget de la pantalla de inicio se actualizaba antes de que terminara de descargarse tu Biblia. La complicación Versículo del día de Wear OS ya no se bloquea al elegirla.
 

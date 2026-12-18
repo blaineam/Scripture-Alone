@@ -66,7 +66,7 @@ rvr1960,reina valera,lbla,biblia,ansiedad,duelo,consuelo,devocional,sermones,com
 Ahora con la NASB 2020. Descubre lo que la Biblia dice de lo que estás viviendo y estudia sin conexión con comentarios, mapas y cronologías. Sin anuncios ni cuentas.
 
 ## whats_new
-1.4.6 — La app del Apple Watch ahora abre la Biblia en tu idioma, incluso sin tu iPhone, en lugar de una Biblia en inglés bajo menús traducidos. La Biblia que ya habías elegido se conserva.
+1.4.7 — Al importar una Biblia de recuerdo, ahora se rechazan los archivos demasiado grandes o dañados en lugar de quedarse sin memoria.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

@@ -64,7 +64,7 @@ almeida,acf,nvi,arc,ara,kjv,temas,ansiedade,luto,consolo,comentário,devocional,
 Agora com a NASB 2020. Descubra o que a Bíblia diz sobre o que você está vivendo e estude offline com comentários, mapas e linhas do tempo. Sem anúncios, sem contas.
 
 ## whats_new
-1.4.6 — O app do Apple Watch agora abre a Bíblia no seu idioma, mesmo sem o iPhone, em vez de uma Bíblia em inglês sob menus traduzidos. A Bíblia que você já escolheu é mantida.
+1.4.7 — Ao importar uma Bíblia de recordação, arquivos grandes demais ou danificados agora são recusados, em vez de esgotar a memória.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

@@ -55,5 +55,5 @@ DRM이 없는 ePub, 텍스트 레이어가 있는 성경 PDF, USFM 파일처럼 
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.6 — 휴대전화 없이 사용해도 Wear OS 앱이 이제 사용 중인 언어의 성경을 바로 엽니다. 메뉴는 번역되어 있는데 성경은 영어이던 문제가 해결되었습니다. 날짜, 숫자, 메시지도 언어와 화면 설정 변경에 바로 반영됩니다.
+1.4.7 — 성경 다운로드가 끝나기 전에 홈 화면 위젯이 새로고침되면 앱이 종료될 수 있던 문제를 수정했습니다. Wear OS 오늘의 말씀 컴플리케이션을 고를 때 멈추던 문제도 해결되었습니다.
 

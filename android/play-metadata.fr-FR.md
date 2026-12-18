@@ -53,5 +53,5 @@ Vos surlignages, notes et favoris restent sur votre appareil : ni serveur, ni co
 Conçue pour aider à étudier la Parole de Dieu et à se rapprocher du Christ.
 
 ## release_notes
-1.4.6 — L’app Wear OS s’ouvre désormais sur la Bible dans votre langue, même sans votre téléphone, au lieu d’une Bible anglaise sous des menus traduits. Les dates, nombres et messages suivent aussi immédiatement les changements de langue et d’affichage.
+1.4.7 — Corrige un plantage qui pouvait survenir quand le widget de l’écran d’accueil s’actualisait avant la fin du téléchargement de votre Bible. La complication Verset du jour de Wear OS ne se fige plus quand vous la choisissez.
 

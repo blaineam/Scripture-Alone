@@ -66,7 +66,7 @@ bibbia,riveduta,diodati,cei,argomenti,ansia,lutto,conforto,devozionale,sermone,r
 Ora con la NASB 2020. Scopri che cosa dice la Bibbia di ciò che stai vivendo e studia offline con commentari, mappe e cronologie. Senza pubblicità né account.
 
 ## whats_new
-1.4.6 — L’app per Apple Watch ora si apre sulla Bibbia nella tua lingua, anche senza iPhone, invece di una Bibbia in inglese sotto menu tradotti. La Bibbia che avevi già scelto viene mantenuta.
+1.4.7 — L’importazione di una Bibbia ricordo ora rifiuta i file troppo grandi o danneggiati invece di esaurire la memoria.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

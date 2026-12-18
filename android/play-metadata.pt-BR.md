@@ -53,5 +53,5 @@ As suas marcações, notas e favoritos ficam no seu aparelho. Não há servidor 
 Feito para ajudar as pessoas a estudar a Palavra de Deus e a se aproximar de Cristo.
 
 ## release_notes
-1.4.6 — O app do Wear OS agora abre a Bíblia no seu idioma, mesmo sem o telefone, em vez de uma Bíblia em inglês sob menus traduzidos. Datas, números e mensagens também acompanham na hora as mudanças de idioma e de tela.
+1.4.7 — Corrige uma falha que podia ocorrer quando o widget da tela inicial era atualizado antes de a sua Bíblia terminar de baixar. A complicação Versículo do dia do Wear OS não trava mais ao ser escolhida.
 

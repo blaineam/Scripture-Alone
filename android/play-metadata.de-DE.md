@@ -53,5 +53,5 @@ Markierungen, Notizen und Favoriten bleiben auf deinem Gerät. Kein Server, kein
 Gebaut, um Menschen zu helfen, Gottes Wort zu studieren und Christus näherzukommen.
 
 ## release_notes
-1.4.6 — Die Wear OS-App öffnet jetzt auch ohne Smartphone die Bibel in Ihrer Sprache, statt einer englischen Bibel unter übersetzten Menüs. Datumsangaben, Zahlen und Meldungen folgen außerdem sofort Sprach- und Anzeigeänderungen.
+1.4.7 — Behebt einen Absturz, der auftreten konnte, wenn das Widget auf dem Startbildschirm aktualisiert wurde, bevor Ihre Bibel fertig heruntergeladen war. Die Wear OS-Komplikation „Vers des Tages“ friert beim Auswählen nicht mehr ein.
 
