@@ -73,7 +73,7 @@ https://wemiller.com/apps/scripture-alone/
 https://wemiller.com/privacy/
 
 ## release_notes
-1.4.6 — The Wear OS app now opens to the Bible in your language, even when you use it without your phone, instead of an English Bible under translated menus. Dates, numbers and messages also follow language and display changes right away.
+1.4.7 — Fixes a crash that could happen when the home-screen widget refreshed before your Bible had finished downloading. The Wear OS Verse of the Day complication no longer freezes when you pick it.
 
 ## data_safety
 <!-- Play Console → App content → Data safety -->

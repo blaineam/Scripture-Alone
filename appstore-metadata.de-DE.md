@@ -66,7 +66,7 @@ andacht,predigt,kommentar,themen,trost,angst,trauer,lutherbibel,elberfelder,kjv,
 Jetzt mit der NASB 2020. Finde, was die Bibel zu dem sagt, was dich bewegt, und studiere offline mit Kommentaren, Karten und Zeitleisten. Ohne Werbung, ohne Konto.
 
 ## whats_new
-1.4.6 — Die Apple Watch-App öffnet jetzt auch ohne iPhone die Bibel in Ihrer Sprache, statt einer englischen Bibel unter übersetzten Menüs. Eine bereits gewählte Bibel bleibt erhalten.
+1.4.7 — Beim Import einer Erinnerungs-Bibel werden zu große oder beschädigte Dateien jetzt abgelehnt, statt dass der Speicher ausgeht.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

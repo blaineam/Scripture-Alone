@@ -55,5 +55,5 @@
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.6 — 即使不带手机单独使用，Wear OS 版现在也会直接打开您所用语言的圣经，而不是在已翻译的菜单下显示英文圣经。日期、数字和提示信息也会立即随语言和显示设置的更改而更新。
+1.4.7 — 修复了主屏幕小组件在圣经下载完成前刷新时可能导致应用崩溃的问题。Wear OS 的“每日经文”表盘组件在选择时也不再卡住。
 

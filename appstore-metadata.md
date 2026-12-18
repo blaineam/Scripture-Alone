@@ -64,7 +64,7 @@ nasb 2020,nasb 1995,kjv,asv,bsb,topical,anxiety,grief,comfort,commentary,devotio
 Now with the NASB 2020. Find what the Bible says about what you're going through and study offline with commentary, maps and timelines. No ads, no accounts.
 
 ## whats_new
-1.4.6 — The Apple Watch app now opens to the Bible in your language, even when you use it without your iPhone, instead of an English Bible under translated menus. A Bible you already chose is kept.
+1.4.7 — Importing a keepsake Bible now refuses oversized or damaged files instead of running out of memory.
 
 ## review_notes
 Scripture Alone is an open-source Bible app (AGPL-3.0, https://github.com/blaineam/Scripture-Alone). No account or login is required for any feature, and the app reads offline from its first launch.
