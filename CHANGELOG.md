@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **QA: iPhone coverage is measured again.** The app and watch targets build as one plain executable in Debug (`ENABLE_DEBUG_DYLIB: NO`). Xcode's stub plus `.debug.dylib` split hid the app's code from the unit-test coverage report (35% instead of 64%). No change to shipped builds.
+
 ## 1.4.7 (Wear OS)
 
 - **Wear OS: complication ANR.** Play vitals reported an ANR in the Verse of the Day complication. The platform asks for the picker preview on the main thread, and that read the verse list from storage under a lock the real data request can hold. The preview now uses the list only if it is already in memory and otherwise shows a built-in Psalm 23:1, so it never waits. A test holds the lock from another thread and checks the preview still returns. Wear OS only.

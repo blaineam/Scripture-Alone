@@ -85,6 +85,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.ScriptureAlone
         PRODUCT_NAME: Scripture Alone
         INFOPLIST_FILE: ScriptureAlone/Resources/Info.plist
+        # One plain executable: Xcode's debug stub + `.debug.dylib` split hides the app's code from hosted-test
+        # coverage (the iOS suite measured 35% instead of 64%).
+        ENABLE_DEBUG_DYLIB: NO
         # The Icon Composer document ScriptureAlone/Resources/AppIcon.icon
         # (picked up by the `ScriptureAlone` source path; its layers come from
         # Tools/generate_icon.py). A watchOS target reuses it by listing the
@@ -319,6 +322,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.ScriptureAlone.watchkitapp
         PRODUCT_NAME: Scripture Alone
+        ENABLE_DEBUG_DYLIB: NO
         GENERATE_INFOPLIST_FILE: NO
         SKIP_INSTALL: YES
         TARGETED_DEVICE_FAMILY: "4"
