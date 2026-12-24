@@ -93,7 +93,12 @@ final class InterlinearTests: ScriptureAloneUITestCase {
         bar.buttons["Original Language"].tap()
         let title = app.navigationBars["John 3:16"]
         assertExists(title)
-        assertExists(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Berean Standard Bible")).firstMatch)
+        // The study database is an on-demand pack: the sheet offers it until it is on the device.
+        // A Debug build installs it from the app bundle when Download is tapped.
+        let download = app.buttons["Download"]
+        if download.waitForExistence(timeout: 3) { download.tap() }
+        // The attribution is the list's footer, far below the words.
+        scrollTo(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Berean Standard Bible")).firstMatch)
         title.buttons["Done"].tap()
         waitForDisappearance(title)
     }

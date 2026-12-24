@@ -44,7 +44,10 @@ final class AppearanceTests: ScriptureAloneUITestCase {
         let toggle = app.switches["appearance.verseNumbers"]
         scrollTo(toggle)
         XCTAssertEqual(toggle.value as? String, "1")
-        toggle.switches.firstMatch.tap()
+        // A press at the switch's own place on screen. In the iPad popover (iOS 27 simulator) XCUITest's
+        // momentary tap on a switch does nothing the first time, and the element sometimes reports no
+        // activation point at all, which fails an element press. A 0.4 s press there works.
+        toggle.switches.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 0.4)
         wait(for: toggle, valueContaining: "0")
         XCTAssertTrue(waitUntil {
             let text = self.chapterText

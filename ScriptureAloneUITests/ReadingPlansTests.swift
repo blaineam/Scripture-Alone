@@ -4,10 +4,8 @@ import XCTest
 /// listen to it (the UI-test speaker is silent), and the import screen's offline answer.
 final class ReadingPlansTests: ScriptureAloneUITestCase {
     private func openPlans() {
-        button("reader.translationMenu").tap()
-        let item = app.buttons["Reading Plans…"]
-        assertExists(item)
-        item.tap()
+        // The bottom bar's button; the translation menu has a second "Reading Plans…" line.
+        button("reader.readingPlansButton").tap()
         assertExists(app.navigationBars["Reading Plans"])
     }
 

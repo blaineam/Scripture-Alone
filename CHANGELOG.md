@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **QA: iPhone and iPad UI suites pass again.** Three tests had fallen behind the app or the simulator: reading plans are opened from the bottom bar, the word-by-word test downloads the Original Languages pack and scrolls to its attribution, and the Verse Numbers switch is pressed rather than tapped (the iOS 27 simulator drops a momentary tap on a switch in the iPad popover). No change to the app.
 - **QA: iPhone coverage is measured again.** The app and watch targets build as one plain executable in Debug (`ENABLE_DEBUG_DYLIB: NO`). Xcode's stub plus `.debug.dylib` split hid the app's code from the unit-test coverage report (35% instead of 64%). No change to shipped builds.
 
 ## 1.4.7 (Wear OS)
