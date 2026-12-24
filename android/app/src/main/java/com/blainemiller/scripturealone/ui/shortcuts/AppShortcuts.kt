@@ -54,6 +54,8 @@ object AppShortcuts {
         if (chapter.isEmpty() || listenLabel == chapter) return
         listenLabel = chapter
         val app = context.applicationContext
+        // androidx.core 1.20 deprecates addCapabilityBinding without a replacement; keep the App Action.
+        @Suppress("DEPRECATION")
         val shortcut = ShortcutInfoCompat.Builder(app, AppCommand.FEATURE_LISTEN)
             .setShortLabel(app.getString(R.string.shortcut_listen_short))
             .setLongLabel(app.getString(R.string.shortcut_listen_long, chapter))

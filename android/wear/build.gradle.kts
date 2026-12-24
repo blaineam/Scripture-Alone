@@ -237,7 +237,7 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Compose for Wear OS: the round-screen list, chips, time text and swipe-to-dismiss navigation.
@@ -256,7 +256,7 @@ dependencies {
     implementation("androidx.wear.protolayout:protolayout-expression:1.4.2")
     implementation("androidx.wear.watchface:watchface-complications-data-source-ktx:1.3.0")
     // The complications library pulls fragment 1.1.0, which Play reports as outdated.
-    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("androidx.fragment:fragment:1.9.2")
     implementation("com.google.guava:guava:33.8.0-android")
 
     // Following the phone's translation and library over the Data Layer.

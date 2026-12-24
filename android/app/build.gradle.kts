@@ -325,7 +325,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.10.2")
     // WebMessageListener: the ESV key guide's page may talk to the app only from Crossway's own origins.
     implementation("androidx.webkit:webkit:1.12.1")
-    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     // Android's own SQLite has no FTS5 ("no such module: fts5", verified on API 35 / SQLite 3.44.3),
     // and every bundled Bible database searches with it. This ships a SQLite build that does.
