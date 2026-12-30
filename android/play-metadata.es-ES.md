@@ -53,5 +53,5 @@ Subrayados, notas y favoritos se quedan en tu dispositivo. Sin servidor ni cuent
 Hecha para ayudar a estudiar la Palabra de Dios y acercarse más a Cristo.
 
 ## release_notes
-1.4.7 — Corrige un cierre inesperado que podía ocurrir cuando el widget de la pantalla de inicio se actualizaba antes de que terminara de descargarse tu Biblia. La complicación Versículo del día de Wear OS ya no se bloquea al elegirla.
+1.4.8 — Corrige un cierre inesperado en algunos teléfonos cuyo almacén seguro de claves no podía volver a abrir la clave de una Biblia. Tu Biblia ya se abre en esos teléfonos.
 

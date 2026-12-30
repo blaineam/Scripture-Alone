@@ -73,7 +73,7 @@ https://wemiller.com/apps/scripture-alone/
 https://wemiller.com/privacy/
 
 ## release_notes
-1.4.7 — Fixes a crash that could happen when the home-screen widget refreshed before your Bible had finished downloading. The Wear OS Verse of the Day complication no longer freezes when you pick it.
+1.4.8 — Fixes a crash on some phones whose secure key storage couldn’t reopen the key for a Bible. Your Bible now opens on those phones.
 
 ## data_safety
 <!-- Play Console → App content → Data safety -->

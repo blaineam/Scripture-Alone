@@ -53,5 +53,5 @@ Evidenziazioni, note e preferiti restano sul tuo dispositivo. Nessun server, nes
 Nata per aiutare le persone a studiare la Parola di Dio e a crescere nella vicinanza a Cristo.
 
 ## release_notes
-1.4.7 — Risolve un arresto anomalo che poteva verificarsi quando il widget della schermata Home si aggiornava prima che la Bibbia finisse di scaricarsi. La complicazione Versetto del giorno di Wear OS non si blocca più quando la scegli.
+1.4.8 — Risolve un arresto anomalo su alcuni telefoni il cui archivio sicuro delle chiavi non riusciva a riaprire la chiave di una Bibbia. Ora la tua Bibbia si apre anche su quei telefoni.
 

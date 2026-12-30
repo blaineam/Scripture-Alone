@@ -5,6 +5,10 @@
 - **QA: iPhone and iPad UI suites pass again.** Three tests had fallen behind the app or the simulator: reading plans are opened from the bottom bar, the word-by-word test downloads the Original Languages pack and scrolls to its attribution, and the Verse Numbers switch is pressed rather than tapped (the iOS 27 simulator drops a momentary tap on a switch in the iPad popover). No change to the app.
 - **QA: iPhone coverage is measured again.** The app and watch targets build as one plain executable in Debug (`ENABLE_DEBUG_DYLIB: NO`). Xcode's stub plus `.debug.dylib` split hid the app's code from the unit-test coverage report (35% instead of 64%). No change to shipped builds.
 
+## 1.4.8 (Android)
+
+- **Android: a crash on phones whose Keystore can't reopen its own key.** Play vitals reported an `AEADBadTagException` while the home-screen widgets were opening a Bible: the sealed content key wouldn't open, and neither would a freshly sealed one. When the Keystore can't hold the key, the app now derives it from its built-in seed for that use, so the translation still opens. Android only.
+
 ## 1.4.7 (Wear OS)
 
 - **Wear OS: complication ANR.** Play vitals reported an ANR in the Verse of the Day complication. The platform asks for the picker preview on the main thread, and that read the verse list from storage under a lock the real data request can hold. The preview now uses the list only if it is already in memory and otherwise shows a built-in Psalm 23:1, so it never waits. A test holds the lock from another thread and checks the preview still returns. Wear OS only.

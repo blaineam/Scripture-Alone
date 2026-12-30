@@ -53,5 +53,5 @@ Markierungen, Notizen und Favoriten bleiben auf deinem Gerät. Kein Server, kein
 Gebaut, um Menschen zu helfen, Gottes Wort zu studieren und Christus näherzukommen.
 
 ## release_notes
-1.4.7 — Behebt einen Absturz, der auftreten konnte, wenn das Widget auf dem Startbildschirm aktualisiert wurde, bevor Ihre Bibel fertig heruntergeladen war. Die Wear OS-Komplikation „Vers des Tages“ friert beim Auswählen nicht mehr ein.
+1.4.8 — Behebt einen Absturz auf einigen Telefonen, deren sicherer Schlüsselspeicher den Schlüssel einer Bibel nicht wieder öffnen konnte. Auf diesen Telefonen öffnet sich Ihre Bibel nun.
 

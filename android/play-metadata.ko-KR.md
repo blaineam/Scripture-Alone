@@ -55,5 +55,5 @@ DRM이 없는 ePub, 텍스트 레이어가 있는 성경 PDF, USFM 파일처럼 
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.7 — 성경 다운로드가 끝나기 전에 홈 화면 위젯이 새로고침되면 앱이 종료될 수 있던 문제를 수정했습니다. Wear OS 오늘의 말씀 컴플리케이션을 고를 때 멈추던 문제도 해결되었습니다.
+1.4.8 — 일부 휴대전화에서 보안 키 저장소가 성경의 키를 다시 열지 못해 앱이 종료되던 문제를 수정했습니다. 이제 해당 기기에서도 성경이 열립니다.
 

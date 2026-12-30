@@ -55,5 +55,5 @@
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.7 — 修复了主屏幕小组件在圣经下载完成前刷新时可能导致应用崩溃的问题。Wear OS 的“每日经文”表盘组件在选择时也不再卡住。
+1.4.8 — 修复了部分手机上因安全密钥存储无法重新打开圣经密钥而导致应用崩溃的问题。现在这些手机也能正常打开圣经。
 

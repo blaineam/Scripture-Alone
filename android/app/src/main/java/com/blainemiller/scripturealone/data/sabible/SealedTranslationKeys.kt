@@ -114,12 +114,21 @@ object SealedTranslationKeys {
     /**
      * The content key for [translationId], bootstrapping the vault on first use. The caller zeroes it.
      *
-     * One difference from iOS, deliberate: a blob that won't open — the Keystore key was lost, which
-     * happens on Android (a cleared credential store, some restores) where the Secure Enclave key
-     * doesn't — is sealed afresh from the seed rather than leaving the translation unreadable. The
-     * seed is in the binary either way, so re-deriving costs nothing the first bootstrap didn't.
+     * Two differences from iOS, both deliberate, because Android's Keystore fails in ways the Secure
+     * Enclave doesn't. A blob that won't open — the Keystore key was lost (a cleared credential store,
+     * some restores) — is sealed afresh from the seed. And when the Keystore can't do the job at all —
+     * it won't seal, or can't open what it has just sealed, as some devices' can't — the key is derived
+     * from the seed for this one use. The vault is only a place to keep a key the app can always make
+     * again, so it must never be why a translation won't open; the seed is in the binary either way.
      */
-    fun contentKey(context: Context, translationId: String, seed: ByteArray): ByteArray {
+    fun contentKey(context: Context, translationId: String, seed: ByteArray): ByteArray = try {
+        vaultedKey(context, translationId, seed)
+    } catch (e: ContentKeyVault.Failure) {
+        Log.w(TAG, "$translationId: the Keystore can't hold the content key; deriving it", e)
+        ContentKey.derive(seed, translationId)
+    }
+
+    private fun vaultedKey(context: Context, translationId: String, seed: ByteArray): ByteArray {
         val vault = vault(context, translationId)
         val debug = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
         if (vault.bootstrapIfNeeded(seed) && debug) Log.d(TAG, "$translationId: content key sealed to this device")

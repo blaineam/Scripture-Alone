@@ -53,5 +53,5 @@ Vos surlignages, notes et favoris restent sur votre appareil : ni serveur, ni co
 Conçue pour aider à étudier la Parole de Dieu et à se rapprocher du Christ.
 
 ## release_notes
-1.4.7 — Corrige un plantage qui pouvait survenir quand le widget de l’écran d’accueil s’actualisait avant la fin du téléchargement de votre Bible. La complication Verset du jour de Wear OS ne se fige plus quand vous la choisissez.
+1.4.8 — Corrige un plantage sur certains téléphones dont le stockage sécurisé des clés ne pouvait pas rouvrir la clé d’une Bible. Votre Bible s’ouvre désormais sur ces téléphones.
 

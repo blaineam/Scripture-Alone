@@ -9,6 +9,7 @@ import java.security.KeyStoreSpi
 import java.security.Provider
 import java.security.SecureRandom
 import java.security.Security
+import java.security.UnrecoverableKeyException
 import java.security.cert.Certificate
 import java.security.spec.AlgorithmParameterSpec
 import java.util.Collections
@@ -32,7 +33,24 @@ object FakeAndroidKeyStore {
     }
 
     /** Forgets every key, as a cleared credential store does. */
-    fun clear() = keys.clear()
+    fun clear() {
+        keys.clear()
+        faults = Faults.NONE
+    }
+
+    /** Ways a real device's Keystore misbehaves. */
+    enum class Faults {
+        NONE,
+
+        /** Seals, but never opens what it sealed: every read of a key hands back a different one. */
+        CANNOT_OPEN,
+
+        /** Can't make or read a key at all. */
+        UNAVAILABLE,
+    }
+
+    @Volatile
+    var faults = Faults.NONE
 
     private const val NAME = "AndroidKeyStore"
 
@@ -45,7 +63,12 @@ object FakeAndroidKeyStore {
     }
 
     class FakeKeyStore : KeyStoreSpi() {
-        override fun engineGetKey(alias: String, password: CharArray?): Key? = keys[alias]
+        override fun engineGetKey(alias: String, password: CharArray?): Key? {
+            if (faults == Faults.UNAVAILABLE) throw UnrecoverableKeyException("the Keystore is unavailable")
+            val key = keys[alias] ?: return null
+            if (faults != Faults.CANNOT_OPEN) return key
+            return SecretKeySpec(ByteArray(32).also(SecureRandom()::nextBytes), "AES")
+        }
         override fun engineGetCertificateChain(alias: String): Array<Certificate>? = null
         override fun engineGetCertificate(alias: String): Certificate? = null
         override fun engineGetCreationDate(alias: String): Date? = if (alias in keys) Date(0) else null

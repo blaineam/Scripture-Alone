@@ -53,5 +53,5 @@ As suas marcações, notas e favoritos ficam no seu aparelho. Não há servidor 
 Feito para ajudar as pessoas a estudar a Palavra de Deus e a se aproximar de Cristo.
 
 ## release_notes
-1.4.7 — Corrige uma falha que podia ocorrer quando o widget da tela inicial era atualizado antes de a sua Bíblia terminar de baixar. A complicação Versículo do dia do Wear OS não trava mais ao ser escolhida.
+1.4.8 — Corrige uma falha em alguns celulares cujo armazenamento seguro de chaves não conseguia reabrir a chave de uma Bíblia. Agora a sua Bíblia abre nesses aparelhos.
 
