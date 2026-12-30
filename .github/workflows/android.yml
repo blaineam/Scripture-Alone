@@ -137,6 +137,23 @@ jobs:
         with:
           node-version: "22"
 
+      # ── Who gets this version ────────────────────────────────────────────────────────────────
+      # The rule every app shares (blaineam/ark, release/). It refuses any tag but vX.Y.Z and
+      # vX.Y.Z-rc.N (or -beta.N, also testers), and one that isn't for MARKETING_VERSION.
+      - name: The project's version
+        id: project
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import re, pathlib, sys
+          vs = set(re.findall(r'(?m)^\s*MARKETING_VERSION:\s*"([^"]+)"', pathlib.Path("project.yml").read_text()))
+          if len(vs) != 1: sys.exit(f"project.yml MARKETING_VERSION is {sorted(vs) or 'missing'}")
+          print("version=" + vs.pop())
+          PY
+      - id: channel
+        uses: blaineam/ark/release@2928728f403962702b1f021f1ba82784c17119c5 # release-tags
+        with:
+          version: ${{ steps.project.outputs.version }}
+
       # ── Resolve version name + tracks ────────────────────────────────────────────────────────
       # THE TAG DECIDES. Precedence for the phone track: dispatch input > PLAY_TRACK > the tag.
       # rc GUARD: an rc goes to internal + alpha (and the Wear testing tracks) — ALWAYS, whatever
@@ -146,6 +163,9 @@ jobs:
         env:
           REF_NAME: ${{ github.ref_name }}
           REF_TYPE: ${{ github.ref_type }}
+          TESTERS: ${{ steps.channel.outputs.testers }}
+          CORE_TAG: ${{ steps.channel.outputs.core }}
+          MV: ${{ steps.project.outputs.version }}
           EVENT: ${{ github.event_name }}
           IN_TRACK: ${{ github.event.inputs.play_track }}
           IN_ROLLOUT: ${{ github.event.inputs.play_rollout }}
@@ -157,19 +177,9 @@ jobs:
           VAR_WEAR_PROD: ${{ vars.PLAY_WEAR_PROD_TRACK }}
         run: |
           set -euo pipefail
-          MV="$(python3 - <<'PY'
-          import re, pathlib, sys
-          vs = set(re.findall(r'(?m)^\s*MARKETING_VERSION:\s*"([^"]+)"', pathlib.Path("project.yml").read_text()))
-          if len(vs) != 1: sys.exit(f"project.yml MARKETING_VERSION is {sorted(vs) or 'missing'}")
-          print(vs.pop())
-          PY
-          )"
           if [ "$REF_TYPE" = "tag" ]; then
-            VN="${REF_NAME#v}"
-            case "$VN" in *-rc.*) IS_RC=1 ;; *) IS_RC=0 ;; esac
-            CORE="${VN%%-rc.*}"
-            printf '%s' "$CORE" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::tag $REF_NAME is not vX.Y.Z or vX.Y.Z-rc.N"; exit 1; }
-            [ "$CORE" = "$MV" ] || { echo "::error::Version drift: tag $REF_NAME but project.yml MARKETING_VERSION is $MV"; exit 1; }
+            VN="${REF_NAME#v}"; CORE="$CORE_TAG"
+            if [ "$TESTERS" = true ]; then IS_RC=1; else IS_RC=0; fi
           else
             VN="$MV"; IS_RC=0; CORE="$MV"
           fi

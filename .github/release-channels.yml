@@ -1,0 +1,23 @@
+# Where each release tag of this repository may go. The rule: a plain tag is for everyone, an rc is for testers only.
+# .github/workflows/release-rule.yml plays both kinds against the real workflows and fails when a tester tag reaches
+# anything marked "everyone", when a plain tag misses one, or when something is sent to a place not listed here.
+repository: blaineam/Scripture-Alone
+version: { file: project.yml, match: 'MARKETING_VERSION: "([\d.]+)"' }
+files:
+  "android/build": [out/pretend.aab]
+build_steps:
+  - "android/build: Fetch licensed translations"
+  - "android/build: Build release bundles*"
+  - "android/build: Check 16 KB*"
+outputs:
+  android/build/plan: { phone_code: '1001', wear_code: '1000001' }
+ignore: ['^scripts/play-publish\.mjs plan ']
+tags:
+  - prefix: v
+    beta: true
+    destinations:
+      - { name: Google Play production, who: everyone, match: 'play-publish\.mjs publish .*--phone-tracks production' }
+      - { name: Google Play testers, who: testers, match: 'play-publish\.mjs publish .*--phone-tracks internal(,alpha)? .*--wear-tracks wear:internal' }
+      - { name: TestFlight, who: testers, match: 'asc-autosubmit\.mjs .*--testflight-only' }
+      - { name: App Review, who: everyone, match: 'asc-autosubmit\.mjs ' }
+      - { name: next version on main, who: everyone, match: '^git push' , at: '^apple-store' }
