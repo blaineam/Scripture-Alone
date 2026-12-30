@@ -108,7 +108,18 @@ jobs:
           fi
           node scripts/play-publish.mjs probe-production
 
+  # The tag decides who gets a version, and it waits until every stage passed in full on its commit (.release.json).
+  stages:
+    name: Who gets this version
+    runs-on: ubuntu-latest
+    permissions: { contents: read, actions: write }   # reads the test runs of the tagged commit, and starts the ones it lacks
+    steps:
+      - uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+        with:
+          prefix: v
+
   build:
+    needs: stages
     if: github.event_name != 'workflow_dispatch' || (!inputs.plan_only && !inputs.probe_production)
     # Play allows ONE open edit per package that can commit — serialize every publish-capable run.
     concurrency:
@@ -150,9 +161,10 @@ jobs:
           print("version=" + vs.pop())
           PY
       - id: channel
-        uses: blaineam/ark/release@2928728f403962702b1f021f1ba82784c17119c5 # release-tags
+        uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
         with:
           version: ${{ steps.project.outputs.version }}
+          stages: 'false'   # the stages job waited for them
 
       # ── Resolve version name + tracks ────────────────────────────────────────────────────────
       # THE TAG DECIDES. Precedence for the phone track: dispatch input > PLAY_TRACK > the tag.

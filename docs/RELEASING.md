@@ -35,7 +35,7 @@ in an AAB).
 
 1. Make sure `MARKETING_VERSION` in `project.yml` is the version you're testing. cut-release
    stamps it if it isn't.
-2. Actions ▸ **cut-release** ▸ Run workflow on `main` ▸ version `1.1.0`, rc `1` → tag `v1.1.0-rc.1`.
+2. Actions ▸ **cut-release** ▸ Run workflow on `main` ▸ kind **rc** → tag `v1.1.0-rc.1` (the version comes from the changelog).
 3. Android: the phone bundle lands on internal + Alpha, and the Wear bundle on the Wear internal
    and closed tracks, all in one edit. Apple: the lane goes green once the build is VALID on
    TestFlight.
@@ -61,7 +61,7 @@ English ones don't.
      Store script all refuse them. A hyphenated compound such as "DRM-free" is allowed.
 2. Push the notes. They're `.md` files, so the nothing-to-build guard makes Xcode Cloud skip that
    push. Ideally let Xcode Cloud finish building `main`'s tip before cutting.
-3. Actions ▸ **cut-release** ▸ version `1.1.0`, rc empty → tag `v1.1.0`.
+3. Actions ▸ **cut-release** ▸ kind **release** → tag `v1.1.0`.
 4. Android → production (phone + Wear). Apple → submitted for review with its asset packs. Then
    `main` becomes `1.1.1` ("Back to development"). That commit lands only after the submission
    succeeds; if the Apple lane fails, `main` stays at the released version until it's re-run.

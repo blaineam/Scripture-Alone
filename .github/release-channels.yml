@@ -16,8 +16,8 @@ tags:
   - prefix: v
     beta: true
     destinations:
+      - { name: next version on main, who: everyone, match: '^git -C \S+/main .*push -q origin HEAD:main' }
       - { name: Google Play production, who: everyone, match: 'play-publish\.mjs publish .*--phone-tracks production' }
       - { name: Google Play testers, who: testers, match: 'play-publish\.mjs publish .*--phone-tracks internal(,alpha)? .*--wear-tracks wear:internal' }
       - { name: TestFlight, who: testers, match: 'asc-autosubmit\.mjs .*--testflight-only' }
       - { name: App Review, who: everyone, match: 'asc-autosubmit\.mjs ' }
-      - { name: next version on main, who: everyone, match: '^git push' , at: '^apple-store' }
