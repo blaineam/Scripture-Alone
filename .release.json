@@ -4,7 +4,7 @@
     { "file": "ScriptureAlone.xcodeproj/project.pbxproj", "match": "MARKETING_VERSION = ([\\d.]+);" }
   ],
   "workflows": ["android.yml", "apple-store.yml"],
-  "storeText": { "apple": ["appstore-metadata*.md"], "play": ["android/play-metadata*.md"], "playIsFree": true },
+  "storeText": {"apple": ["appstore-metadata*.md"], "play": ["android/play-metadata*.md"], "playIsFree": true},
   "stages": {
     "lint": "No GitHub run yet: soren runs it on the Mac.",
     "build": "No GitHub run yet: soren runs it on the Mac.",
@@ -12,5 +12,11 @@
     "qa": "No GitHub run yet: soren runs it on the Mac.",
     "e2e": "No GitHub run yet: soren runs it on the Mac.",
     "cross-device": "No GitHub run yet: soren runs it on the Mac."
+  },
+  "apple": {
+    "bundleId": "com.blainemiller.ScriptureAlone",
+    "platforms": ["IOS", "MAC_OS"],
+    "project": "ScriptureAlone.xcodeproj",
+    "scheme": "ScriptureAlone"
   }
 }

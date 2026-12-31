@@ -114,7 +114,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: read, actions: write }   # reads the test runs of the tagged commit, and starts the ones it lacks
     steps:
-      - uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+      - uses: blaineam/ark/release@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
         with:
           prefix: v
 
@@ -161,7 +161,7 @@ jobs:
           print("version=" + vs.pop())
           PY
       - id: channel
-        uses: blaineam/ark/release@3544e916508da947d5d74025fa80f7341bc4aabf # release-tags
+        uses: blaineam/ark/release@cb2c02467cbaa81522fa9689d54d8cbef1cb8a65 # release-tags
         with:
           version: ${{ steps.project.outputs.version }}
           stages: 'false'   # the stages job waited for them
