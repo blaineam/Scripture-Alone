@@ -1,7 +1,18 @@
-# Contributing to Scripture Alone
+# Come and help with Scripture Alone
 
-Scripture Alone is a free, private, offline Bible for iPhone, iPad and Mac. Contributions
-are welcome. The bar: every change keeps the app quiet, private, and focused on the text.
+Thank you for wanting to help. Scripture Alone is a free, private, offline Bible for iPhone,
+iPad, Mac and Android. Bug reports, corrections, translations and code are all welcome, and you
+don't need to be an expert. The bar: every change keeps the app quiet, private, and focused on
+the text.
+
+**Found a mistake or have an idea?** [Open an issue](https://github.com/blaineam/Scripture-Alone/issues).
+Say what you did, what you expected and what happened instead. For a mistake in a Bible text, name
+the translation and the verse.
+
+**Want to change the code?** Start with [the building guide](docs/BUILDING.md), then send a pull request.
+
+**Found a security problem?** Please don't open an issue. [SECURITY.md](SECURITY.md) says how to
+report it privately.
 
 ## License and what it means for you
 
@@ -17,7 +28,8 @@ By submitting a contribution you agree it is licensed under AGPL‑3.0‑or‑la
 additional permissions in [LICENSE-EXCEPTIONS.md](LICENSE-EXCEPTIONS.md)** (the app‑store
 distribution exception) and certify the [Developer Certificate of Origin](https://developercertificate.org).
 
-Official builds on the App Store are published by the copyright holder.
+Official builds on the App Store are published by the copyright holder. The name, icon and artwork
+are not part of the license: see [TRADEMARKS.md](TRADEMARKS.md).
 
 ## Ground rules
 
@@ -40,4 +52,4 @@ works" submissions will be closed.
 
 ## Code of conduct
 
-See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Everyone here follows the [code of conduct](CODE_OF_CONDUCT.md). The short version: be kind.
