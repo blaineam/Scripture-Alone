@@ -65,7 +65,7 @@ NOTICES = {}
 PATTERNS = {
     "UserDefaults": r"\bUserDefaults\b|@AppStorage\b|\bNSUserDefaults\b",
     "FileTimestamp": r"creationDateKey|contentModificationDateKey|\.creationDate\b(?=\))|\.modificationDate\b|"
-                     r"fileModificationDate|\bgetattrlist\b|\b[fl]?stat\(",
+                     r"fileModificationDate|\bgetattrlist\b|(?<![\w.])[fl]?stat\([^()\n]*,\s*&",  # C stat(path, &buffer), not helpers so named
     "DiskSpace": r"volumeAvailableCapacity|volumeTotalCapacity|systemFreeSize|\.systemSize\b|\bstatv?fs\(",
     "SystemBootTime": r"\.systemUptime\b|\bmach_absolute_time\b",
     "ActiveKeyboards": r"\.activeInputModes\b",
