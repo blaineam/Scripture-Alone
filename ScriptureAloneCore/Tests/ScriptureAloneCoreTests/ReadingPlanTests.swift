@@ -159,6 +159,21 @@ private struct Table: PlanFetching {
         #expect(PlanFeedImporter.parseTitle(title) == nil)
     }
 
+    @Test func aBodyIsReadUpToItsLimitAndNoFurther() async throws {
+        func body(_ count: Int?) -> AsyncStream<UInt8> {
+            var sent = 0
+            return AsyncStream {
+                if let count, sent == count { return nil }
+                sent += 1
+                return UInt8(truncatingIfNeeded: sent)
+            }
+        }
+        #expect(try await body(0).collected(upTo: 4) == Data())
+        #expect(try await body(4).collected(upTo: 4) == Data([1, 2, 3, 4]))
+        await #expect(throws: PlanFeedError.notAFeed) { try await body(5).collected(upTo: 4) }
+        await #expect(throws: PlanFeedError.notAFeed) { try await body(nil).collected(upTo: 100_000) }
+    }
+
     @Test func pastedAddresses() {
         #expect(PlanFeedImporter.endpoints(for: "discipleschurch.com/bible") == [
             .wordPress(site: URL(string: "https://discipleschurch.com/bible")!, category: nil),

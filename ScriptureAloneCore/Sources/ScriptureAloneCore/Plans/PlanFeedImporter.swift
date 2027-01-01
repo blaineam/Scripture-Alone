@@ -10,9 +10,26 @@ extension URLSession: PlanFetching {
         var request = URLRequest(url: url)
         request.timeoutInterval = 20
         request.setValue("application/json, application/rss+xml, application/xml;q=0.9", forHTTPHeaderField: "Accept")
-        let (data, response) = try await data(for: request)
+        let (body, response) = try await bytes(for: request)
         guard let http = response as? HTTPURLResponse else { throw PlanFeedError.badResponse(0) }
-        return (data, http)
+        do {
+            return (try await body.collected(upTo: PlanFeedImporter.maxResponseBytes), http)
+        } catch {
+            body.task.cancel()
+            throw error
+        }
+    }
+}
+
+extension AsyncSequence where Element == UInt8 {
+    /// The whole body, or `notAFeed` as soon as it runs past `limit` bytes.
+    func collected(upTo limit: Int) async throws -> Data {
+        var body: [UInt8] = []
+        for try await byte in self {
+            guard body.count < limit else { throw PlanFeedError.notAFeed }
+            body.append(byte)
+        }
+        return Data(body)
     }
 }
 
@@ -66,6 +83,9 @@ public struct StudyPost: Codable, Equatable, Sendable {
 /// post's title names the passage for its date; the passage text is read from the reader's own
 /// translation, so nothing a site republishes is copied.
 public struct PlanFeedImporter: Sendable {
+    /// At most 16 MB of an answer, as on Android: a page, feed or yearly plan is far smaller.
+    static let maxResponseBytes = 16 * 1024 * 1024
+
     public let fetcher: any PlanFetching
 
     public init(fetcher: any PlanFetching) {
