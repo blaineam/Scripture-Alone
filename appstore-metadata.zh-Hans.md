@@ -66,7 +66,7 @@ NASB 2020 与 NASB 1995 © The Lockman Foundation。经许可使用。www.Lockma
 现已支持 NASB 2020。找到圣经对你正在经历之事的话语，并借助注释、地图与时间线离线研读。无广告，无需账户。
 
 ## whats_new
-1.4.7 — 导入珍藏圣经时，现在会拒绝过大或已损坏的文件，而不是耗尽内存。
+1.4.9 — 在线译本中的段落标题现在会显示为标题，不再与前一节经文一起被选中、复制或朗读。耶稣的话会一直以红字显示到句末。已读过的章节会重新下载一次。
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

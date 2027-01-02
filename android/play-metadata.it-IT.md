@@ -53,5 +53,5 @@ Evidenziazioni, note e preferiti restano sul tuo dispositivo. Nessun server, nes
 Nata per aiutare le persone a studiare la Parola di Dio e a crescere nella vicinanza a Cristo.
 
 ## release_notes
-1.4.8 — Risolve un arresto anomalo su alcuni telefoni il cui archivio sicuro delle chiavi non riusciva a riaprire la chiave di una Bibbia. Ora la tua Bibbia si apre anche su quei telefoni.
+1.4.9 — Nelle traduzioni online i titoli delle sezioni ora appaiono come titoli e non vengono più selezionati, copiati o letti ad alta voce insieme al versetto precedente. Le parole di Gesù restano in rosso fino alla fine della frase. I capitoli già letti vengono scaricati di nuovo una volta.
 

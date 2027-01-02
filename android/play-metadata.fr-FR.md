@@ -53,5 +53,5 @@ Vos surlignages, notes et favoris restent sur votre appareil : ni serveur, ni co
 Conçue pour aider à étudier la Parole de Dieu et à se rapprocher du Christ.
 
 ## release_notes
-1.4.8 — Corrige un plantage sur certains téléphones dont le stockage sécurisé des clés ne pouvait pas rouvrir la clé d’une Bible. Votre Bible s’ouvre désormais sur ces téléphones.
+1.4.9 — Dans les traductions en ligne, les titres de section ont maintenant l’aspect de titres et ne sont plus sélectionnés, copiés ni lus à voix haute avec le verset précédent. Les paroles de Jésus restent en rouge jusqu’à la fin de la phrase. Les chapitres déjà lus sont téléchargés à nouveau une fois.
 

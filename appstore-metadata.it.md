@@ -66,7 +66,7 @@ bibbia,riveduta,diodati,cei,argomenti,ansia,lutto,conforto,devozionale,sermone,r
 Ora con la NASB 2020. Scopri che cosa dice la Bibbia di ciò che stai vivendo e studia offline con commentari, mappe e cronologie. Senza pubblicità né account.
 
 ## whats_new
-1.4.7 — L’importazione di una Bibbia ricordo ora rifiuta i file troppo grandi o danneggiati invece di esaurire la memoria.
+1.4.9 — Nelle traduzioni online i titoli delle sezioni ora appaiono come titoli e non vengono più selezionati, copiati o letti ad alta voce insieme al versetto precedente. Le parole di Gesù restano in rosso fino alla fine della frase. I capitoli già letti vengono scaricati di nuovo una volta.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

@@ -66,7 +66,7 @@ rvr1960,reina valera,lbla,biblia,ansiedad,duelo,consuelo,devocional,sermones,com
 Ahora con la NASB 2020. Descubre lo que la Biblia dice de lo que estás viviendo y estudia sin conexión con comentarios, mapas y cronologías. Sin anuncios ni cuentas.
 
 ## whats_new
-1.4.7 — Al importar una Biblia de recuerdo, ahora se rechazan los archivos demasiado grandes o dañados en lugar de quedarse sin memoria.
+1.4.9 — En las traducciones en línea, los títulos de sección ahora se ven como títulos y ya no se seleccionan, copian ni leen en voz alta con el versículo anterior. Las palabras de Jesús siguen en rojo hasta el final de la frase. Los capítulos ya leídos se descargan de nuevo una vez.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

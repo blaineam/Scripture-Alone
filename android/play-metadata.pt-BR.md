@@ -53,5 +53,5 @@ As suas marcações, notas e favoritos ficam no seu aparelho. Não há servidor 
 Feito para ajudar as pessoas a estudar a Palavra de Deus e a se aproximar de Cristo.
 
 ## release_notes
-1.4.8 — Corrige uma falha em alguns celulares cujo armazenamento seguro de chaves não conseguia reabrir a chave de uma Bíblia. Agora a sua Bíblia abre nesses aparelhos.
+1.4.9 — Nas traduções online, os títulos de seção agora aparecem como títulos e não são mais selecionados, copiados nem lidos em voz alta com o versículo anterior. As palavras de Jesus continuam em vermelho até o fim da frase. Os capítulos já lidos são baixados novamente uma vez.
 

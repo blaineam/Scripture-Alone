@@ -55,5 +55,5 @@
 NASB 2020 and NASB 1995 © The Lockman Foundation. Used by permission. www.Lockman.org
 
 ## release_notes
-1.4.8 — 修复了部分手机上因安全密钥存储无法重新打开圣经密钥而导致应用崩溃的问题。现在这些手机也能正常打开圣经。
+1.4.9 — 在线译本中的段落标题现在会显示为标题，不再与前一节经文一起被选中、复制或朗读。耶稣的话会一直以红字显示到句末。已读过的章节会重新下载一次。
 

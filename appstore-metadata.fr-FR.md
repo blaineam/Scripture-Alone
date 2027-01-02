@@ -66,7 +66,7 @@ bible,louis segond,darby,kjv,commentaire,méditation,thèmes,anxiété,deuil,ré
 Désormais avec la NASB 2020. Trouvez ce que la Bible dit de ce que vous traversez et étudiez hors ligne avec commentaires, cartes et chronologies. Sans pub, sans compte.
 
 ## whats_new
-1.4.7 — L’import d’une Bible souvenir refuse désormais les fichiers trop volumineux ou endommagés au lieu de saturer la mémoire.
+1.4.9 — Dans les traductions en ligne, les titres de section ont maintenant l’aspect de titres et ne sont plus sélectionnés, copiés ni lus à voix haute avec le verset précédent. Les paroles de Jésus restent en rouge jusqu’à la fin de la phrase. Les chapitres déjà lus sont téléchargés à nouveau une fois.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

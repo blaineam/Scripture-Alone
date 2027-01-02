@@ -64,7 +64,7 @@ almeida,acf,nvi,arc,ara,kjv,temas,ansiedade,luto,consolo,comentário,devocional,
 Agora com a NASB 2020. Descubra o que a Bíblia diz sobre o que você está vivendo e estude offline com comentários, mapas e linhas do tempo. Sem anúncios, sem contas.
 
 ## whats_new
-1.4.7 — Ao importar uma Bíblia de recordação, arquivos grandes demais ou danificados agora são recusados, em vez de esgotar a memória.
+1.4.9 — Nas traduções online, os títulos de seção agora aparecem como títulos e não são mais selecionados, copiados nem lidos em voz alta com o versículo anterior. As palavras de Jesus continuam em vermelho até o fim da frase. Os capítulos já lidos são baixados novamente uma vez.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/

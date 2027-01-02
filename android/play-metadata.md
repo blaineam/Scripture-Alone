@@ -73,7 +73,7 @@ https://wemiller.com/apps/scripture-alone/
 https://wemiller.com/privacy/
 
 ## release_notes
-1.4.8 — Fixes a crash on some phones whose secure key storage couldn’t reopen the key for a Bible. Your Bible now opens on those phones.
+1.4.9 — In online translations, section headings now look like headings and are no longer selected, copied or read aloud with the verse before them. The words of Jesus stay red to the end of the sentence. Chapters you have read are downloaded again once.
 
 ## data_safety
 <!-- Play Console → App content → Data safety -->
