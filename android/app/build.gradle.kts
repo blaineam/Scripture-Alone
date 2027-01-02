@@ -391,7 +391,8 @@ dependencies {
     // The car's side of the media library: a MediaBrowser (ui/listen/CarLibraryServiceTest).
     androidTestImplementation("androidx.media3:media3-session:1.5.1")
     // The legacy browser a car and the assistant connect with (CarVoiceServiceTest).
-    androidTestImplementation("androidx.media:media:1.8.0")
+    // Same version media3-session brings into the app: Gradle refuses a test classpath that differs from it.
+    androidTestImplementation("androidx.media:media:1.7.0")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // The host activity createComposeRule needs (VerseNodesTest); debug builds only.
     debugImplementation("androidx.compose.ui:ui-test-manifest")
