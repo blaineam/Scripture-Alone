@@ -142,6 +142,22 @@ class OnlinePassageHTMLTest {
     }
 
     /** The markers are USFM, which is the vocabulary this app's own layout already speaks. */
+    /** USFM's unnumbered `s` is `s1`: a heading between two verses belongs to neither. */
+    @Test
+    fun apiBibleUnnumberedMarkersAreNotVerseText() {
+        val html = """<p class="mt">The Gospel According to John</p><p class="s">The Eternal Word</p>""" +
+            """<p class="p"><span data-number="5" data-sid="JHN 1:5" class="v">5</span>Verse five.</p>""" +
+            """<p class="s">John’s Witness</p><p class="s3">A Smaller One</p><p class="p">""" +
+            """<span data-number="6" data-sid="JHN 1:6" class="v">6</span>Verse six.</p>"""
+        val passage = APIBiblePassageHTML.parse(html, chapter(BookID.JOHN, 1))
+        assertEquals(listOf("Verse five.", "Verse six."), passage.verses.map { it.text })
+        assertEquals(listOf("The Eternal Word", "John’s Witness", "A Smaller One"), passage.blocks.mapNotNull { it.text })
+        assertEquals(Kind.POETRY1, APIBiblePassageHTML.blockKind("q"))
+        assertEquals(Kind.LIST1, APIBiblePassageHTML.blockKind("li"))
+        assertEquals(Kind.EMBEDDED, APIBiblePassageHTML.blockKind("pi1"))
+        assertEquals(Kind.SUBHEADING, APIBiblePassageHTML.blockKind("s2"))
+    }
+
     @Test fun apiBibleClassesMapOntoTheAppsBlockKinds() {
         val html = "<p class=\"s1\">The Good Shepherd</p><p class=\"d\">A psalm of David.</p>" +
             "<p class=\"q1\"><span data-number=\"1\" data-sid=\"PSA 23:1\" class=\"v\">1</span>The first line; </p>" +

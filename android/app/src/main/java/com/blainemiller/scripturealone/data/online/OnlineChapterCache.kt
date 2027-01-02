@@ -369,7 +369,7 @@ class OnlineChapterCache(
          * "4": headings carry their words (they were written as `"t":""`), and red spans ending in
          * whitespace are no longer dropped.
          */
-        internal const val TEXT_FORMAT_VERSION = "4"
+        internal const val TEXT_FORMAT_VERSION = "5"
 
         /**
          * `ImportedBibleBuilder.schema` — byte for byte the shape `Tools/build_bibles.py` creates —

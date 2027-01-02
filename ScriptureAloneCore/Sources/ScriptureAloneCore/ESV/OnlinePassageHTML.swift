@@ -370,6 +370,7 @@ public enum APIBiblePassageHTML {
     public static func parse(_ html: String, in chapter: ChapterRef) -> ParsedPassage {
         var builder = PassageBuilder(chapter: chapter)
         var suppressText = false
+        var skippingTitle = false
 
         for token in PassageHTML.scan(html) {
             switch token {
@@ -377,10 +378,13 @@ public enum APIBiblePassageHTML {
                 switch tag {
                 case "p":
                     let marker = classes.first ?? "p"
-                    if marker == "b" {
+                    if marker == "b" || marker == "sd" {
                         builder.emptyBlock(.stanzaBreak)
+                    } else if bookTitleMarkers.contains(marker) {
+                        builder.endBlock()
+                        skippingTitle = true
                     } else {
-                        builder.beginBlock(ExtractedBlock.Kind(rawValue: marker) ?? .paragraph)
+                        builder.beginBlock(blockKind(for: marker))
                         // An unnumbered continuation line names the verse it belongs to.
                         if let vid = attributes["data-vid"], let number = verseNumber(in: vid) {
                             builder.continueVerse(number)
@@ -402,7 +406,9 @@ public enum APIBiblePassageHTML {
                 }
             case .close(let tag):
                 switch tag {
-                case "p": builder.endBlock()
+                case "p":
+                    builder.endBlock()
+                    skippingTitle = false
                 case "span":
                     builder.closeStyle(.wordsOfChrist)
                     builder.closeStyle(.smallCaps)
@@ -411,11 +417,34 @@ public enum APIBiblePassageHTML {
                 default: break
                 }
             case .text(let text):
-                if suppressText { continue }
+                if suppressText || skippingTitle { continue }
                 builder.append(text)
             }
         }
         return builder.finish()
+    }
+
+    /// Book titles and chapter labels. The reader already names both.
+    static let bookTitleMarkers: Set<String> = ["mt", "mt1", "mt2", "mt3", "mte", "mte1", "mte2", "cl"]
+
+    /// The app's block kind for a USFM paragraph marker. API.Bible passes each translation's own
+    /// markers through, and USFM lets a level-one marker drop its number (`s` is `s1`). A heading
+    /// that falls through to `.paragraph` is read as part of the verse still open.
+    static func blockKind(for marker: String) -> ExtractedBlock.Kind {
+        switch marker {
+        case "s": .heading
+        case "s3", "s4", "sp": .subheading
+        case "ms1", "ms2", "ms3": .majorSection
+        case "sr", "mr": .parallel
+        case "cd": .title
+        case "q", "qm", "qm1": .poetry1
+        case "qm2", "qm3", "q3", "q4": .poetry2
+        case "li": .list1
+        case "li3", "li4": .list2
+        case "pi", "pi1": .embedded
+        case "mi": .continuation
+        default: ExtractedBlock.Kind(rawValue: marker) ?? .paragraph
+        }
     }
 
     /// "PSA 23:1" → 1.

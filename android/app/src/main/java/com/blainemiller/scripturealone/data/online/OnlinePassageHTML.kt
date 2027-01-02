@@ -440,6 +440,7 @@ object APIBiblePassageHTML {
     fun parse(html: String, chapter: ChapterRef): ParsedPassage {
         val builder = PassageBuilder(chapter)
         var suppressText = false
+        var skippingTitle = false
 
         for (token in PassageHTML.scan(html)) {
             when (token) {
@@ -448,13 +449,13 @@ object APIBiblePassageHTML {
                     when {
                         token.tag == "p" -> {
                             val marker = classes.firstOrNull() ?: "p"
-                            if (marker == "b") {
+                            if (marker == "b" || marker == "sd") {
                                 builder.emptyBlock(ChapterLayout.Kind.STANZA_BREAK)
+                            } else if (marker in bookTitleMarkers) {
+                                builder.endBlock()
+                                skippingTitle = true
                             } else {
-                                // Swift's `Kind(rawValue:) ?? .paragraph`; the Kotlin enum's UNKNOWN
-                                // is its "no such marker".
-                                val kind = ChapterLayout.Kind.of(marker)
-                                builder.beginBlock(if (kind == ChapterLayout.Kind.UNKNOWN) ChapterLayout.Kind.PARAGRAPH else kind)
+                                builder.beginBlock(blockKind(marker))
                                 // An unnumbered continuation line names the verse it belongs to.
                                 token.attributes["data-vid"]?.let(::verseNumber)?.let(builder::continueVerse)
                             }
@@ -473,7 +474,10 @@ object APIBiblePassageHTML {
                     }
                 }
                 is PassageHTML.Token.Close -> when (token.tag) {
-                    "p" -> builder.endBlock()
+                    "p" -> {
+                        builder.endBlock()
+                        skippingTitle = false
+                    }
                     "span" -> {
                         builder.closeStyle(ChapterLayout.Span.Style.WORDS_OF_CHRIST)
                         builder.closeStyle(ChapterLayout.Span.Style.SMALL_CAPS)
@@ -481,10 +485,36 @@ object APIBiblePassageHTML {
                         suppressText = false
                     }
                 }
-                is PassageHTML.Token.Text -> if (!suppressText) builder.append(token.text)
+                is PassageHTML.Token.Text -> if (!suppressText && !skippingTitle) builder.append(token.text)
             }
         }
         return builder.finish()
+    }
+
+    /** Book titles and chapter labels. The reader already names both. */
+    private val bookTitleMarkers = setOf("mt", "mt1", "mt2", "mt3", "mte", "mte1", "mte2", "cl")
+
+    /**
+     * The app's block kind for a USFM paragraph marker. API.Bible passes each translation's own
+     * markers through, and USFM lets a level-one marker drop its number (`s` is `s1`). A heading
+     * that falls through to PARAGRAPH is read as part of the verse still open.
+     */
+    internal fun blockKind(marker: String): ChapterLayout.Kind = when (marker) {
+        "s" -> ChapterLayout.Kind.HEADING
+        "s3", "s4", "sp" -> ChapterLayout.Kind.SUBHEADING
+        "ms1", "ms2", "ms3" -> ChapterLayout.Kind.MAJOR_SECTION
+        "sr", "mr" -> ChapterLayout.Kind.PARALLEL
+        "cd" -> ChapterLayout.Kind.TITLE
+        "q", "qm", "qm1" -> ChapterLayout.Kind.POETRY1
+        "qm2", "qm3", "q3", "q4" -> ChapterLayout.Kind.POETRY2
+        "li" -> ChapterLayout.Kind.LIST1
+        "li3", "li4" -> ChapterLayout.Kind.LIST2
+        "pi", "pi1" -> ChapterLayout.Kind.EMBEDDED
+        "mi" -> ChapterLayout.Kind.CONTINUATION
+        // The Kotlin enum's UNKNOWN is its "no such marker".
+        else -> ChapterLayout.Kind.of(marker).let {
+            if (it == ChapterLayout.Kind.UNKNOWN) ChapterLayout.Kind.PARAGRAPH else it
+        }
     }
 
     /** "PSA 23:1" → 1. */

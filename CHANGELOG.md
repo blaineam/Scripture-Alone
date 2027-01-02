@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Fixed: section headings from online translations no longer read as verse text.** Translations read through API.Bible (the NKJV among them) can mark a heading or poetry line without a level number (`s`, `q`). Those are now drawn as headings and poetry, selecting a verse no longer takes the heading with it, and a heading before verse 1 appears. Saved chapters are fetched again once. iPhone, iPad, Mac and Android. Reported by @cdborinstein ([#33](https://github.com/blaineam/Scripture-Alone/issues/33)).
 - **QA: iPhone and iPad UI suites pass again.** Three tests had fallen behind the app or the simulator: reading plans are opened from the bottom bar, the word-by-word test downloads the Original Languages pack and scrolls to its attribution, and the Verse Numbers switch is pressed rather than tapped (the iOS 27 simulator drops a momentary tap on a switch in the iPad popover). No change to the app.
 - **QA: iPhone coverage is measured again.** The app and watch targets build as one plain executable in Debug (`ENABLE_DEBUG_DYLIB: NO`). Xcode's stub plus `.debug.dylib` split hid the app's code from the unit-test coverage report (35% instead of 64%). No change to shipped builds.
 

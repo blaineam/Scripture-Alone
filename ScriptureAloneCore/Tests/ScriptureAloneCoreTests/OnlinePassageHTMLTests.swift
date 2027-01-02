@@ -169,6 +169,23 @@ import Testing
         #expect(!passage.verses[0].text.contains("Heading"))
     }
 
+    /// USFM's unnumbered `s` is `s1`: a heading between two verses belongs to neither.
+    @Test func apiBibleUnnumberedMarkersAreNotVerseText() {
+        let html = """
+        <p class="mt">The Gospel According to John</p><p class="s">The Eternal Word</p>\
+        <p class="p"><span data-number="5" data-sid="JHN 1:5" class="v">5</span>Verse five.</p>\
+        <p class="s">John’s Witness</p><p class="s3">A Smaller One</p><p class="p">\
+        <span data-number="6" data-sid="JHN 1:6" class="v">6</span>Verse six.</p>
+        """
+        let passage = APIBiblePassageHTML.parse(html, in: ChapterRef(.john, 1))
+        #expect(passage.verses.map(\.text) == ["Verse five.", "Verse six."])
+        #expect(passage.blocks.compactMap(\.heading) == ["The Eternal Word", "John’s Witness", "A Smaller One"])
+        #expect(APIBiblePassageHTML.blockKind(for: "q") == .poetry1)
+        #expect(APIBiblePassageHTML.blockKind(for: "li") == .list1)
+        #expect(APIBiblePassageHTML.blockKind(for: "pi1") == .embedded)
+        #expect(APIBiblePassageHTML.blockKind(for: "s2") == .subheading)
+    }
+
     // MARK: The real responses
 
     /// Captured from both services and kept outside the repository, because they are licensed
