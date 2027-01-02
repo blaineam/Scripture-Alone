@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 import Testing
 @testable import ScriptureAloneCore
 
@@ -216,6 +217,48 @@ import Testing
         try second.store(verses(ChapterRef(.john, 4), 1...4), for: ChapterRef(.john, 4))
         let write = try second.store(verses(ChapterRef(.john, 5), 1...4), for: ChapterRef(.john, 5))
         #expect(write.evicted == [ChapterRef(.john, 3)])
+    }
+
+    /// Text written under older rules is dropped the moment the cache is opened, so the next read of
+    /// that chapter asks the publisher again. It is the only way a fixed heading reaches a chapter
+    /// somebody has already read.
+    @Test func dropsAChapterSavedUnderOlderTextRules() throws {
+        let url = try Self.directory().appending(path: "NKJV.sqlite")
+        let john1 = ChapterRef(.john, 1)
+        let old = try OnlineChapterCache(url: url, translation: .esv, verseLimit: 10)
+        try old.store([VerseText(ref: VerseRef(.john, 1, 5), text: "Verse five. A Heading", red: [])], for: john1)
+        #expect(try OnlineChapterCache(url: url, translation: .esv, verseLimit: 10).contains(john1))
+
+        var db: OpaquePointer?
+        #expect(sqlite3_open(url.path, &db) == SQLITE_OK)
+        #expect(sqlite3_exec(db, "UPDATE meta SET value = '5' WHERE key = 'textFormat'", nil, nil, nil) == SQLITE_OK)
+        sqlite3_close(db)
+
+        let cache = try OnlineChapterCache(url: url, translation: .esv, verseLimit: 10)
+        #expect(!cache.contains(john1))
+        #expect(try cache.cachedVerseCount() == 0)
+    }
+
+    /// The whole way through: what a heading looks like once the reader opens the saved chapter. The
+    /// verses table is what gets quoted, shared, searched and read aloud, and no heading is in it.
+    @Test func aSavedHeadingIsInTheLayoutAndInNoVerse() throws {
+        let url = try Self.directory().appending(path: "NKJV.sqlite")
+        let john1 = ChapterRef(.john, 1)
+        let passage = APIBiblePassageHTML.parse("""
+        <p class="s">First Heading</p>\
+        <p class="p"><span data-number="1" data-sid="JHN 1:1" class="v">1</span>Verse one.</p>\
+        <p class="s5">Deepest Heading</p>\
+        <p class="p"><span data-number="2" data-sid="JHN 1:2" class="v">2</span>Verse two.</p>
+        """, in: john1)
+        let cache = try OnlineChapterCache(url: url, translation: .esv, verseLimit: 10)
+        try cache.store(passage.verses, blocks: passage.blocks, for: john1)
+
+        let store = try BibleStore(url: url)
+        #expect(try store.verses(in: VerseRange(VerseRef(.john, 1, 1), VerseRef(.john, 1, 2))).map(\.text) == ["Verse one.", "Verse two."])
+        #expect(try store.layout(for: john1).blocks.map(\.kind) == [.heading, .paragraph, .subheading, .paragraph])
+        #expect(try store.layout(for: john1).blocks.compactMap(\.text) == ["First Heading", "Deepest Heading"])
+        #expect(try store.search("heading").isEmpty)
+        #expect(try store.search("verse").count == 2)
     }
 
     /// A cache is disposable. A file that is corrupt, or simply not one of ours, is replaced rather

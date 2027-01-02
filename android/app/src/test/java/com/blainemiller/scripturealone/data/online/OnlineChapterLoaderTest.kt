@@ -213,6 +213,49 @@ class OnlineChapterLoaderTest {
         assertTrue(loader.cachedVerses(OnlineEntry.ESV, 43003001, 43003005).isEmpty())
     }
 
+    /**
+     * Text written under older rules is dropped the moment the cache is opened, so the next read of that
+     * chapter asks the publisher again — and a preview, which never asks, shows nothing rather than a
+     * verse with a heading in it.
+     */
+    @Test fun aChapterSavedUnderOlderTextRulesIsFetchedAgain() {
+        val john3 = chapter(BookID.JOHN, 3)
+        val transport = FakeTransport(mapOf("api.esv.org" to esvEnvelope(inventedESV(john3, 5))))
+        val loader = loader(transport)
+        fun age() = JdbcCacheDriver().openForWriting(loader.cacheFile(OnlineEntry.ESV)).use {
+            it.execute("UPDATE meta SET value = '5' WHERE key = 'textFormat'")
+        }
+        loader.chapter(OnlineEntry.ESV, john3)
+        age()
+        assertTrue(loader.cachedVerses(OnlineEntry.ESV, 43003001, 43003005).isEmpty())
+        assertEquals(1, transport.requests.size)
+
+        loader.chapter(OnlineEntry.ESV, john3)
+        age()
+        loader.chapter(OnlineEntry.ESV, john3)
+        assertEquals(3, transport.requests.size)
+    }
+
+    /**
+     * The whole way through: what a heading looks like once the reader opens the saved chapter. The
+     * verses are what gets quoted, shared and read aloud, and no heading is in them.
+     */
+    @Test fun aSavedHeadingIsInTheLayoutAndInNoVerse() {
+        val html = """<p class="s">First Heading</p>""" +
+            """<p class="p"><span data-number="1" data-sid="JHN 1:1" class="v">1</span>Verse one.</p>""" +
+            """<p class="s5">Deepest Heading</p>""" +
+            """<p class="p"><span data-number="2" data-sid="JHN 1:2" class="v">2</span>Verse two.</p>"""
+        val loader = loader(FakeTransport(mapOf("scripture.api.bible" to apiBibleEnvelope(html))))
+        val entry = OnlineEntry("NKJV", "New King James Version", OnlineProvider.API_BIBLE, "abc-01")
+        val read = loader.chapter(entry, chapter(BookID.JOHN, 1))
+        assertEquals(listOf("Verse one.", "Verse two."), read.verses.map { it.text })
+        assertEquals(
+            listOf(ChapterLayout.Kind.HEADING, ChapterLayout.Kind.PARAGRAPH, ChapterLayout.Kind.SUBHEADING, ChapterLayout.Kind.PARAGRAPH),
+            read.layout.blocks.map { it.kind },
+        )
+        assertEquals(listOf("First Heading", "Deepest Heading"), read.layout.blocks.mapNotNull { it.text })
+    }
+
     @Test fun apiBibleEntriesCarryTheirOwnIdentity() {
         val entry = OnlineEntry("CSB", "Christian Standard Bible", OnlineProvider.API_BIBLE, "abc-01")
         assertEquals("CSB.sqlite", entry.cacheFileName)

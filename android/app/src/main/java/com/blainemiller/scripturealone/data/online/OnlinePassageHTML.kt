@@ -194,6 +194,10 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
     private val openStyles = mutableListOf<OpenStyle>()
     private var verse = 0
     private var numbered = false
+    /** The verse a psalm's title opened with, while that title is still open. */
+    private var titleVerse: Int? = null
+    /** Verses whose words have so far stood only in a title, by number. */
+    private val titleVerses = mutableMapOf<Int, String>()
 
     /** Scalar count, because span offsets are Unicode scalars (not Kotlin's UTF-16 length). */
     private val cursor: Int get() = text.codePointCount(0, text.length)
@@ -205,7 +209,13 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
     }
 
     fun startVerse(number: Int, numbered: Boolean = true) {
+        // A verse number inside a heading, or after the words of a psalm's title, means scripture
+        // starts here: it gets a block of its own, because neither of those holds verse text.
+        val titled = kind == ChapterLayout.Kind.TITLE && (fragments.isNotEmpty() || text.any { it != ' ' })
+        if (kind.isHeading || titled) beginBlock(ChapterLayout.Kind.CONTINUATION)
         endFragment()
+        // "Ein Psalm Davids" *as* verse 1, which is how Hebrew numbering counts a superscription.
+        titleVerse = if (kind == ChapterLayout.Kind.TITLE) number else null
         verse = number
         this.numbered = numbered
     }
@@ -217,7 +227,8 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
     fun continueVerse(number: Int) {
         if (verse != number || text.isNotEmpty()) endFragment()
         verse = number
-        numbered = false
+        // A title prints no number, so a verse that opened in one prints it on its first line here.
+        numbered = number in titleVerses
     }
 
     fun append(piece: String) {
@@ -275,6 +286,13 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
         val belongsToNoVerse = kind.isHeading || kind == ChapterLayout.Kind.TITLE
         if (!blank && (verse > 0 || belongsToNoVerse)) {
             val number = if (belongsToNoVerse) 0 else verse
+            val titled = titleVerse
+            if (titled != null) {
+                titleVerses[titled] = listOfNotNull(titleVerses[titled], text).joinToString(" ")
+            } else if (!belongsToNoVerse) {
+                // The verse goes on below its title, so the title was only its superscription.
+                titleVerses.remove(verse)
+            }
             fragments += ChapterLayout.Fragment(number, numbered && !belongsToNoVerse, text, spans.toList())
             numbered = false
         }
@@ -287,7 +305,12 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
 
     fun endBlock() {
         endFragment()
-        if (fragments.isEmpty() && kind != ChapterLayout.Kind.STANZA_BREAK) return
+        val kind = kind
+        // The block is over, so its kind is too. Left standing, a heading's kind would claim
+        // whatever came next without a marker of its own, and that text would leave its verse.
+        this.kind = ChapterLayout.Kind.PARAGRAPH
+        titleVerse = null
+        if (fragments.isEmpty()) return
         blocks += if (kind.isHeading) {
             // A heading is stored the way the bundled Bibles store one — `{"k":"s1","t":"Jesus and
             // Nicodemus"}`, its words on the block and no fragments. `ChapterLayout` reads a
@@ -305,7 +328,6 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
         endFragment()
         endBlock()
         blocks += ChapterLayout.Block(kind)
-        this.kind = ChapterLayout.Kind.PARAGRAPH
     }
 
     fun finish(): ParsedPassage {
@@ -340,8 +362,11 @@ internal class PassageBuilder(private val chapter: ChapterRef) {
                 whole.append(part.text)
             }
             VerseText(VerseRef(chapter.book, chapter.chapter, number), whole.toString(), red)
-        }.sortedBy { it.ref.key }
-        return ParsedPassage(verses, blocks.toList())
+        }
+        // A verse that is only its title still has to be there to quote, share and listen to.
+        val titles = titleVerses.filterKeys { it !in pieces }
+            .map { (number, text) -> VerseText(VerseRef(chapter.book, chapter.chapter, number), text) }
+        return ParsedPassage((verses + titles).sortedBy { it.ref.key }, blocks.toList())
     }
 
     private companion object {
@@ -440,29 +465,53 @@ object APIBiblePassageHTML {
     fun parse(html: String, chapter: ChapterRef): ParsedPassage {
         val builder = PassageBuilder(chapter)
         var suppressText = false
-        var skippingTitle = false
+        var skipping = false // inside a paragraph that isn't scripture
+        var inHeaderCells = false // a table row's column headings
 
         for (token in PassageHTML.scan(html)) {
             when (token) {
                 is PassageHTML.Token.Open -> {
                     val classes = token.classes
                     when {
-                        token.tag == "p" -> {
-                            val marker = classes.firstOrNull() ?: "p"
-                            if (marker == "b" || marker == "sd") {
-                                builder.emptyBlock(ChapterLayout.Kind.STANZA_BREAK)
-                            } else if (marker in bookTitleMarkers) {
+                        token.tag in paragraphTags -> {
+                            val marker = classes.firstOrNull() ?: if (token.tag == "p") "p" else "s"
+                            val kind = blockKind(marker)
+                            if (kind == null) {
                                 builder.endBlock()
-                                skippingTitle = true
+                                skipping = true
+                            } else if (kind == ChapterLayout.Kind.STANZA_BREAK) {
+                                builder.emptyBlock(kind)
+                                skipping = marker != "b" // a printed division ("* * *") isn't verse text
                             } else {
-                                builder.beginBlock(blockKind(marker))
+                                builder.beginBlock(kind)
                                 // An unnumbered continuation line names the verse it belongs to.
-                                token.attributes["data-vid"]?.let(::verseNumber)?.let(builder::continueVerse)
+                                if (!kind.isHeading && kind != ChapterLayout.Kind.TITLE) {
+                                    token.attributes["data-vid"]?.let(::verseNumber)?.let(builder::continueVerse)
+                                }
                             }
+                        }
+                        // A census or an offering list. Each row reads as one line, its cells a space
+                        // apart; the column headings above it are headings like any other.
+                        token.tag == "tr" -> {
+                            builder.beginBlock(ChapterLayout.Kind.LIST1)
+                            inHeaderCells = false
+                        }
+                        token.tag == "td" || token.tag == "th" -> {
+                            val header = token.tag == "th" || classes.firstOrNull()?.startsWith("th") == true
+                            if (header != inHeaderCells) {
+                                builder.beginBlock(if (header) ChapterLayout.Kind.PARALLEL else ChapterLayout.Kind.LIST1)
+                            }
+                            inHeaderCells = header
+                            builder.append(" ")
                         }
                         token.tag == "span" && "v" in classes -> {
                             val number = token.attributes["data-number"]?.let(SwiftText::int)
                                 ?: token.attributes["data-sid"]?.let(::verseNumber)
+                            if (skipping) {
+                                // Whatever the paragraph was called, a verse number in it means scripture.
+                                skipping = false
+                                builder.beginBlock(ChapterLayout.Kind.PARAGRAPH)
+                            }
                             if (number != null) builder.startVerse(number)
                             suppressText = true // the span's text is the number itself
                         }
@@ -474,9 +523,9 @@ object APIBiblePassageHTML {
                     }
                 }
                 is PassageHTML.Token.Close -> when (token.tag) {
-                    "p" -> {
+                    in paragraphTags, "tr", "table" -> {
                         builder.endBlock()
-                        skippingTitle = false
+                        skipping = false
                     }
                     "span" -> {
                         builder.closeStyle(ChapterLayout.Span.Style.WORDS_OF_CHRIST)
@@ -485,35 +534,49 @@ object APIBiblePassageHTML {
                         suppressText = false
                     }
                 }
-                is PassageHTML.Token.Text -> if (!suppressText && !skippingTitle) builder.append(token.text)
+                is PassageHTML.Token.Text -> if (!suppressText && !skipping) builder.append(token.text)
             }
         }
         return builder.finish()
     }
 
-    /** Book titles and chapter labels. The reader already names both. */
-    private val bookTitleMarkers = setOf("mt", "mt1", "mt2", "mt3", "mte", "mte1", "mte2", "cl")
+    private val paragraphTags = setOf("p", "h1", "h2", "h3", "h4", "h5", "h6")
 
     /**
-     * The app's block kind for a USFM paragraph marker. API.Bible passes each translation's own
-     * markers through, and USFM lets a level-one marker drop its number (`s` is `s1`). A heading
-     * that falls through to PARAGRAPH is read as part of the verse still open.
+     * The app's block kind for a USFM paragraph marker, or null when its words are not part of the
+     * chapter: book titles, chapter labels, file bookkeeping and the book's introduction.
+     *
+     * API.Bible passes each translation's own markers through, and USFM numbers most of them by
+     * level, with level one free to drop its number (`s` is `s1`). So a marker is read as its name and
+     * its level, and every paragraph marker USFM 3 defines is named here: a heading that falls through
+     * to PARAGRAPH is read as part of the verse still open. Only a marker USFM doesn't have gets there
+     * now, because showing a stray heading as text is better than losing a verse.
      */
-    internal fun blockKind(marker: String): ChapterLayout.Kind = when (marker) {
-        "s" -> ChapterLayout.Kind.HEADING
-        "s3", "s4", "sp" -> ChapterLayout.Kind.SUBHEADING
-        "ms1", "ms2", "ms3" -> ChapterLayout.Kind.MAJOR_SECTION
-        "sr", "mr" -> ChapterLayout.Kind.PARALLEL
-        "cd" -> ChapterLayout.Kind.TITLE
-        "q", "qm", "qm1" -> ChapterLayout.Kind.POETRY1
-        "qm2", "qm3", "q3", "q4" -> ChapterLayout.Kind.POETRY2
-        "li" -> ChapterLayout.Kind.LIST1
-        "li3", "li4" -> ChapterLayout.Kind.LIST2
-        "pi", "pi1" -> ChapterLayout.Kind.EMBEDDED
-        "mi" -> ChapterLayout.Kind.CONTINUATION
-        // The Kotlin enum's UNKNOWN is its "no such marker".
-        else -> ChapterLayout.Kind.of(marker).let {
-            if (it == ChapterLayout.Kind.UNKNOWN) ChapterLayout.Kind.PARAGRAPH else it
+    internal fun blockKind(marker: String): ChapterLayout.Kind? {
+        val name = marker.takeWhile { it !in '0'..'9' }
+        val firstLevel = (marker.substring(name.length).toIntOrNull() ?: 1) <= 1
+        return when (name) {
+            // Headings
+            "s" -> if (firstLevel) ChapterLayout.Kind.HEADING else ChapterLayout.Kind.SUBHEADING
+            "ss", "sp" -> ChapterLayout.Kind.SUBHEADING
+            "ms" -> ChapterLayout.Kind.MAJOR_SECTION
+            "r", "sr", "mr", "rq" -> ChapterLayout.Kind.PARALLEL
+            "qa" -> ChapterLayout.Kind.ACROSTIC
+            // Words that stand with the text but belong to no verse: a psalm's superscription, a
+            // chapter's description, a liturgical note, an explanation between passages.
+            "d", "cd", "lit", "iex" -> ChapterLayout.Kind.TITLE
+            "b", "sd" -> ChapterLayout.Kind.STANZA_BREAK
+            // Verse text
+            "q", "qm" -> if (firstLevel) ChapterLayout.Kind.POETRY1 else ChapterLayout.Kind.POETRY2
+            "qr", "qd" -> ChapterLayout.Kind.SELAH
+            "qc", "pc" -> ChapterLayout.Kind.CENTERED
+            "li", "lim", "ph" -> if (firstLevel) ChapterLayout.Kind.LIST1 else ChapterLayout.Kind.LIST2
+            "pi", "mi", "pm", "pmo", "pmc", "pmr" -> ChapterLayout.Kind.EMBEDDED
+            "m", "nb" -> ChapterLayout.Kind.CONTINUATION
+            // The reader already names the book and the chapter.
+            "mt", "mte", "c", "cl", "cp", "h", "toc", "toca", "id", "ide", "usfm", "rem", "sts", "restore", "periph" -> null
+            // Every other marker that starts with "i" is the book's introduction.
+            else -> if (name.startsWith("i")) null else ChapterLayout.Kind.PARAGRAPH
         }
     }
 

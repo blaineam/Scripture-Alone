@@ -367,9 +367,11 @@ class OnlineChapterCache(
         /**
          * Bumped whenever text written into the cache would come out differently. See [isUsable].
          * "4": headings carry their words (they were written as `"t":""`), and red spans ending in
-         * whitespace are no longer dropped.
+         * whitespace are no longer dropped. "5": API.Bible's unnumbered markers (`s`, `q`…) are read as
+         * headings and poetry, not as verse text. "6": so is every other USFM heading, and a table
+         * after a heading keeps its verses.
          */
-        internal const val TEXT_FORMAT_VERSION = "5"
+        internal const val TEXT_FORMAT_VERSION = "6"
 
         /**
          * `ImportedBibleBuilder.schema` — byte for byte the shape `Tools/build_bibles.py` creates —

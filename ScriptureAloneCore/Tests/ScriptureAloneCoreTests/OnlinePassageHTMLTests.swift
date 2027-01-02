@@ -186,6 +186,114 @@ import Testing
         #expect(APIBiblePassageHTML.blockKind(for: "s2") == .subheading)
     }
 
+    /// John 1:5 and 1:6 with `middle` between them, the way a heading sits in a chapter.
+    private func betweenVerses(_ middle: String) -> ParsedPassage {
+        APIBiblePassageHTML.parse("""
+        <p class="p"><span data-number="5" data-sid="JHN 1:5" class="v">5</span>Verse five.</p>\
+        \(middle)\
+        <p class="p"><span data-number="6" data-sid="JHN 1:6" class="v">6</span>Verse six.</p>
+        """, in: ChapterRef(.john, 1))
+    }
+
+    /// Every USFM 3 paragraph marker whose words are not verse text, at every level. None of them may
+    /// reach a verse, which is what gets selected, copied, shared, searched and read aloud.
+    @Test(arguments: [
+        ("s", "s1"), ("s1", "s1"), ("s2", "s2"), ("s3", "s2"), ("s4", "s2"), ("s5", "s2"), ("ss", "s2"), ("sp", "s2"),
+        ("ms", "ms"), ("ms1", "ms"), ("ms2", "ms"), ("ms3", "ms"), ("ms4", "ms"),
+        ("mr", "r"), ("sr", "r"), ("r", "r"), ("rq", "r"), ("qa", "qa"),
+        ("d", "d"), ("cd", "d"), ("lit", "d"), ("iex", "d"), ("sd", "b"), ("sd1", "b"), ("sd2", "b"),
+    ])
+    func apiBibleHeadingMarkersNeverReachAVerse(marker: String, kind: String) {
+        let passage = betweenVerses("<p class=\"\(marker)\">Not Scripture</p>")
+        #expect(passage.verses.map(\.text) == ["Verse five.", "Verse six."])
+        #expect(passage.blocks.map(\.kind.rawValue) == ["p", kind, "p"])
+    }
+
+    /// Titles the reader already shows, and the book's introduction, are left out altogether.
+    @Test(arguments: ["mt", "mt1", "mt4", "mte", "mte3", "c", "cl", "cp", "h", "h1", "toc1", "toca2", "rem", "sts",
+                      "imt", "imt1", "imte", "is", "is2", "ip", "ipi", "im", "imq", "iq1", "ib", "ili2", "iot", "io1", "ie"])
+    func apiBibleTitlesAndIntroductionsAreLeftOut(marker: String) {
+        let passage = betweenVerses("<p class=\"\(marker)\">Not Scripture</p>")
+        #expect(passage.verses.map(\.text) == ["Verse five.", "Verse six."])
+        #expect(passage.blocks.map(\.kind) == [.paragraph, .paragraph])
+    }
+
+    /// The other half of the rule: markers that do carry verse text keep it, whatever their level,
+    /// and so does a marker nobody has heard of.
+    @Test(arguments: [
+        ("p", "p"), ("po", "p"), ("pr", "p"), ("cls", "p"), ("lh", "p"), ("lf", "p"), ("zz", "p"),
+        ("m", "m"), ("nb", "m"), ("pc", "pc"), ("qc", "pc"), ("qr", "qr"), ("qd", "qr"),
+        ("pi", "pmo"), ("pi3", "pmo"), ("mi", "pmo"), ("pm", "pmo"), ("pmo", "pmo"), ("pmc", "pmo"), ("pmr", "pmo"),
+        ("q", "q1"), ("q1", "q1"), ("q2", "q2"), ("q4", "q2"), ("qm", "q1"), ("qm3", "q2"),
+        ("li", "li1"), ("li1", "li1"), ("li4", "li2"), ("lim", "li1"), ("lim2", "li2"), ("ph1", "li1"),
+    ])
+    func apiBibleTextMarkersKeepTheirVerse(marker: String, kind: String) {
+        let passage = betweenVerses("<p class=\"\(marker)\" data-vid=\"JHN 1:5\">And more of it.</p>")
+        #expect(passage.verses.map(\.text) == ["Verse five. And more of it.", "Verse six."])
+        #expect(passage.blocks.map(\.kind.rawValue) == ["p", kind, "p"])
+    }
+
+    /// API.Bible's stylesheet describes its headings as `h2` to `h5`; the class says what they are.
+    @Test func apiBibleHeadingTagsAreHeadings() {
+        let passage = betweenVerses(#"<h3 class="s">A Heading</h3><h5 class="r">(Genesis 1:1)</h5><h4>Another</h4>"#)
+        #expect(passage.verses.map(\.text) == ["Verse five.", "Verse six."])
+        #expect(passage.blocks.map(\.kind) == [.paragraph, .heading, .parallel, .heading, .paragraph])
+    }
+
+    /// A heading can stand in the middle of a verse, and may carry that verse's id itself.
+    @Test(arguments: [#" data-vid="JHN 1:5""#, ""])
+    func apiBibleAVerseGoesOnAfterAHeading(vid: String) {
+        let passage = betweenVerses("<p class=\"s\"\(vid)>A <span class=\"nd\">Lord</span>ly Heading</p><p class=\"p\"\(vid)>And more of it.</p>")
+        #expect(passage.verses.map(\.text) == ["Verse five. And more of it.", "Verse six."])
+        #expect(passage.blocks.compactMap(\.heading) == ["A Lordly Heading"])
+        #expect(passage.blocks.flatMap(\.fragments).map(\.numbered) == [true, false, true])
+    }
+
+    /// A table has no paragraph of its own. Right after a heading, its verses used to be taken for
+    /// more of the heading, and were lost.
+    @Test func apiBibleATableAfterAHeadingKeepsItsVerses() {
+        let passage = APIBiblePassageHTML.parse("""
+        <p class="s1">The Offerings</p><table><tbody>\
+        <tr><td class="th1">Day</td><td class="thr2">Leader</td></tr>\
+        <tr><td class="tc1"><span data-number="12" data-sid="NUM 7:12" class="v">12</span>First</td><td class="tcr2">Nahshon</td></tr>\
+        <tr><td class="tc1"><span data-number="18" data-sid="NUM 7:18" class="v">18</span>Second</td><td class="tcr2">Nethanel</td></tr>\
+        </tbody></table>
+        """, in: ChapterRef(.numbers, 7))
+        #expect(passage.verses.map(\.ref.verse) == [12, 18])
+        #expect(passage.verses.map(\.text) == ["First Nahshon", "Second Nethanel"])
+        #expect(passage.blocks.map(\.kind) == [.heading, .parallel, .list1, .list1])
+        #expect(passage.blocks.compactMap(\.heading) == ["The Offerings", "Day Leader"])
+    }
+
+    /// A verse number always means scripture, even in a paragraph marked as something else.
+    @Test(arguments: ["s1", "r", "mt1", "ip", "sd"])
+    func apiBibleAVerseInsideAHeadingIsStillAVerse(marker: String) {
+        let passage = betweenVerses("""
+        <p class="\(marker)">Words <span data-number="5" data-sid="JHN 1:5" class="v">5</span>More of five.</p>
+        """)
+        #expect(passage.verses.map(\.text) == ["Verse five. More of five.", "Verse six."])
+    }
+
+    /// Bibles numbered as in Hebrew count a psalm's superscription as its first verse or two.
+    @Test func apiBibleAPsalmTitleThatIsAVerseIsNotLost() {
+        let hebrew = APIBiblePassageHTML.parse("""
+        <p class="d"><span data-number="1" data-sid="PSA 51:1" class="v">1</span>Ein Psalm Davids, \
+        <span data-number="2" data-sid="PSA 51:2" class="v">2</span>als Nathan kam.</p>\
+        <p class="q1"><span data-number="3" data-sid="PSA 51:3" class="v">3</span>Sei mir gnädig.</p>
+        """, in: ChapterRef(.psalms, 51))
+        #expect(hebrew.verses.map(\.text) == ["Ein Psalm Davids,", "als Nathan kam.", "Sei mir gnädig."])
+        #expect(hebrew.blocks.map(\.kind) == [.title, .continuation, .poetry1])
+
+        // Where the verse goes on below its title, the title is only the superscription, and the
+        // number it didn't print moves to the verse's first line.
+        let english = APIBiblePassageHTML.parse("""
+        <p class="d"><span data-number="1" data-sid="PSA 23:1" class="v">1</span>A psalm of David.</p>\
+        <p class="q1" data-vid="PSA 23:1">The first line,</p><p class="q2" data-vid="PSA 23:1">and the second.</p>
+        """, in: ChapterRef(.psalms, 23))
+        #expect(english.verses.map(\.text) == ["The first line, and the second."])
+        #expect(english.blocks.flatMap(\.fragments).map(\.numbered) == [false, true, false])
+    }
+
     // MARK: The real responses
 
     /// Captured from both services and kept outside the repository, because they are licensed

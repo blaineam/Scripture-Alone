@@ -141,6 +141,10 @@ struct PassageBuilder {
     private var openStyles: [(style: StyledSpan.Style, start: Int)] = []
     private var verse = 0
     private var numbered = false
+    /// The verse a psalm's title opened with, while that title is still open.
+    private var titleVerse: Int?
+    /// Verses whose words have so far stood only in a title, by number.
+    private var titleVerses: [Int: String] = [:]
 
     init(chapter: ChapterRef) { self.chapter = chapter }
 
@@ -154,7 +158,13 @@ struct PassageBuilder {
     }
 
     mutating func startVerse(_ number: Int, numbered: Bool = true) {
+        // A verse number inside a heading, or after the words of a psalm's title, means scripture
+        // starts here: it gets a block of its own, because neither of those holds verse text.
+        let titled = kind == .title && (!fragments.isEmpty || text.contains { $0 != " " })
+        if kind.isHeading || titled { beginBlock(.continuation) }
         endFragment()
+        // "Ein Psalm Davids" *as* verse 1, which is how Hebrew numbering counts a superscription.
+        titleVerse = kind == .title ? number : nil
         verse = number
         self.numbered = numbered
     }
@@ -164,7 +174,8 @@ struct PassageBuilder {
     mutating func continueVerse(_ number: Int) {
         if verse != number || !text.isEmpty { endFragment() }
         verse = number
-        numbered = false
+        // A title prints no number, so a verse that opened in one prints it on its first line here.
+        numbered = titleVerses[number] != nil
     }
 
     mutating func append(_ piece: String) {
@@ -224,6 +235,12 @@ struct PassageBuilder {
         let belongsToNoVerse = kind.isHeading || kind == .title
         guard !trimmed.isEmpty, verse > 0 || belongsToNoVerse else { return }
         let number = belongsToNoVerse ? 0 : verse
+        if let titleVerse {
+            titleVerses[titleVerse] = [titleVerses[titleVerse], text].compactMap(\.self).joined(separator: " ")
+        } else if !belongsToNoVerse {
+            // The verse goes on below its title, so the title was only its superscription.
+            titleVerses[verse] = nil
+        }
         fragments.append(ExtractedFragment(verse: number, numbered: numbered && !belongsToNoVerse,
                                            text: text, spans: spans))
         numbered = false
@@ -231,6 +248,9 @@ struct PassageBuilder {
 
     mutating func endBlock() {
         endFragment()
+        // The block is over, so its kind is too. Left standing, a heading's kind would claim
+        // whatever came next without a marker of its own, and that text would leave its verse.
+        defer { kind = .paragraph; titleVerse = nil }
         guard !fragments.isEmpty || kind == .stanzaBreak else { return }
         if kind.isHeading {
             // A heading is stored the way the bundled Bibles store one — `{"k":"s1","t":"Jesus and
@@ -250,7 +270,6 @@ struct PassageBuilder {
         endFragment()
         endBlock()
         blocks.append(ExtractedBlock(kind: kind, fragments: []))
-        self.kind = .paragraph
     }
 
     mutating func finish() -> ParsedPassage {
@@ -289,6 +308,10 @@ struct PassageBuilder {
             }
             passage.verses.append(VerseText(ref: VerseRef(chapter.book, chapter.chapter, number),
                                             text: whole, red: red))
+        }
+        // A verse that is only its title still has to be there to quote, share and listen to.
+        for (number, text) in titleVerses where pieces[number] == nil {
+            passage.verses.append(VerseText(ref: VerseRef(chapter.book, chapter.chapter, number), text: text, red: []))
         }
         passage.verses.sort { $0.ref < $1.ref }
         return passage
@@ -370,29 +393,49 @@ public enum APIBiblePassageHTML {
     public static func parse(_ html: String, in chapter: ChapterRef) -> ParsedPassage {
         var builder = PassageBuilder(chapter: chapter)
         var suppressText = false
-        var skippingTitle = false
+        var skipping = false                            // inside a paragraph that isn't scripture
+        var inHeaderCells = false                       // a table row's column headings
 
         for token in PassageHTML.scan(html) {
             switch token {
             case .open(let tag, let classes, let attributes):
                 switch tag {
-                case "p":
-                    let marker = classes.first ?? "p"
-                    if marker == "b" || marker == "sd" {
-                        builder.emptyBlock(.stanzaBreak)
-                    } else if bookTitleMarkers.contains(marker) {
+                case "p", "h1", "h2", "h3", "h4", "h5", "h6":
+                    let marker = classes.first ?? (tag == "p" ? "p" : "s")
+                    guard let kind = blockKind(for: marker) else {
                         builder.endBlock()
-                        skippingTitle = true
-                    } else {
-                        builder.beginBlock(blockKind(for: marker))
-                        // An unnumbered continuation line names the verse it belongs to.
-                        if let vid = attributes["data-vid"], let number = verseNumber(in: vid) {
-                            builder.continueVerse(number)
-                        }
+                        skipping = true
+                        continue
                     }
+                    guard kind != .stanzaBreak else {
+                        builder.emptyBlock(.stanzaBreak)
+                        skipping = marker != "b"        // a printed division ("* * *") isn't verse text
+                        continue
+                    }
+                    builder.beginBlock(kind)
+                    // An unnumbered continuation line names the verse it belongs to.
+                    if !kind.isHeading, kind != .title,
+                       let vid = attributes["data-vid"], let number = verseNumber(in: vid) {
+                        builder.continueVerse(number)
+                    }
+                // A census or an offering list. Each row reads as one line, its cells a space
+                // apart; the column headings above it are headings like any other.
+                case "tr":
+                    builder.beginBlock(.list1)
+                    inHeaderCells = false
+                case "td", "th":
+                    let header = tag == "th" || classes.first?.hasPrefix("th") == true
+                    if header != inHeaderCells { builder.beginBlock(header ? .parallel : .list1) }
+                    inHeaderCells = header
+                    builder.append(" ")
                 case "span" where classes.contains("v"):
                     let number = attributes["data-number"].flatMap { Int($0) }
                         ?? attributes["data-sid"].flatMap(verseNumber(in:))
+                    if skipping {
+                        // Whatever the paragraph was called, a verse number in it means scripture.
+                        skipping = false
+                        builder.beginBlock(.paragraph)
+                    }
                     if let number { builder.startVerse(number) }
                     suppressText = true                 // the span's text is the number itself
                 case "span" where classes.contains("wj"):
@@ -406,9 +449,9 @@ public enum APIBiblePassageHTML {
                 }
             case .close(let tag):
                 switch tag {
-                case "p":
+                case "p", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "table":
                     builder.endBlock()
-                    skippingTitle = false
+                    skipping = false
                 case "span":
                     builder.closeStyle(.wordsOfChrist)
                     builder.closeStyle(.smallCaps)
@@ -417,33 +460,48 @@ public enum APIBiblePassageHTML {
                 default: break
                 }
             case .text(let text):
-                if suppressText || skippingTitle { continue }
+                if suppressText || skipping { continue }
                 builder.append(text)
             }
         }
         return builder.finish()
     }
 
-    /// Book titles and chapter labels. The reader already names both.
-    static let bookTitleMarkers: Set<String> = ["mt", "mt1", "mt2", "mt3", "mte", "mte1", "mte2", "cl"]
-
-    /// The app's block kind for a USFM paragraph marker. API.Bible passes each translation's own
-    /// markers through, and USFM lets a level-one marker drop its number (`s` is `s1`). A heading
-    /// that falls through to `.paragraph` is read as part of the verse still open.
-    static func blockKind(for marker: String) -> ExtractedBlock.Kind {
-        switch marker {
-        case "s": .heading
-        case "s3", "s4", "sp": .subheading
-        case "ms1", "ms2", "ms3": .majorSection
-        case "sr", "mr": .parallel
-        case "cd": .title
-        case "q", "qm", "qm1": .poetry1
-        case "qm2", "qm3", "q3", "q4": .poetry2
-        case "li": .list1
-        case "li3", "li4": .list2
-        case "pi", "pi1": .embedded
-        case "mi": .continuation
-        default: ExtractedBlock.Kind(rawValue: marker) ?? .paragraph
+    /// The app's block kind for a USFM paragraph marker, or nil when its words are not part of the
+    /// chapter: book titles, chapter labels, file bookkeeping and the book's introduction.
+    ///
+    /// API.Bible passes each translation's own markers through, and USFM numbers most of them by
+    /// level, with level one free to drop its number (`s` is `s1`). So a marker is read as its name
+    /// and its level, and every paragraph marker USFM 3 defines is named here: a heading that falls
+    /// through to `.paragraph` is read as part of the verse still open. Only a marker USFM doesn't
+    /// have gets there now, because showing a stray heading as text is better than losing a verse.
+    static func blockKind(for marker: String) -> ExtractedBlock.Kind? {
+        let name = marker.prefix { !("0"..."9").contains($0) }
+        let firstLevel = (Int(marker.dropFirst(name.count)) ?? 1) <= 1
+        switch name {
+        // Headings
+        case "s": return firstLevel ? .heading : .subheading
+        case "ss", "sp": return .subheading
+        case "ms": return .majorSection
+        case "r", "sr", "mr", "rq": return .parallel
+        case "qa": return .acrostic
+        // Words that stand with the text but belong to no verse: a psalm's superscription, a
+        // chapter's description, a liturgical note, an explanation between passages.
+        case "d", "cd", "lit", "iex": return .title
+        case "b", "sd": return .stanzaBreak
+        // Verse text
+        case "q", "qm": return firstLevel ? .poetry1 : .poetry2
+        case "qr", "qd": return .selah
+        case "qc", "pc": return .centered
+        case "li", "lim", "ph": return firstLevel ? .list1 : .list2
+        case "pi", "mi", "pm", "pmo", "pmc", "pmr": return .embedded
+        case "m", "nb": return .continuation
+        // The reader already names the book and the chapter.
+        case "mt", "mte", "c", "cl", "cp", "h", "toc", "toca", "id", "ide", "usfm", "rem", "sts", "restore", "periph":
+            return nil
+        // Every other marker that starts with "i" is the book's introduction.
+        case _ where name.hasPrefix("i"): return nil
+        default: return .paragraph
         }
     }
 

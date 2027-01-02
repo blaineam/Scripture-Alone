@@ -89,7 +89,9 @@ class OnlineChapterLoader(
     fun cachedVerses(entry: OnlineEntry, first: Int, last: Int): List<ChapterVerse> {
         val file = cacheFile(entry)
         if (!file.exists()) return emptyList()
-        return runCatching { driver.openReadOnly(file).use { StoreChapters.verses(it, first, last) } }.getOrDefault(emptyList())
+        // Opening the cache first drops one written under older text rules, so a preview can't show
+        // text the reader itself would fetch again.
+        return runCatching { driver.openReadOnly(cache(entry).file).use { StoreChapters.verses(it, first, last) } }.getOrDefault(emptyList())
     }
 
     /**

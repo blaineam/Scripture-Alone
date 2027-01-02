@@ -141,7 +141,6 @@ class OnlinePassageHTMLTest {
         assertTrue(heading.fragments.isEmpty())
     }
 
-    /** The markers are USFM, which is the vocabulary this app's own layout already speaks. */
     /** USFM's unnumbered `s` is `s1`: a heading between two verses belongs to neither. */
     @Test
     fun apiBibleUnnumberedMarkersAreNotVerseText() {
@@ -158,6 +157,7 @@ class OnlinePassageHTMLTest {
         assertEquals(Kind.SUBHEADING, APIBiblePassageHTML.blockKind("s2"))
     }
 
+    /** The markers are USFM, which is the vocabulary this app's own layout already speaks. */
     @Test fun apiBibleClassesMapOntoTheAppsBlockKinds() {
         val html = "<p class=\"s1\">The Good Shepherd</p><p class=\"d\">A psalm of David.</p>" +
             "<p class=\"q1\"><span data-number=\"1\" data-sid=\"PSA 23:1\" class=\"v\">1</span>The first line; </p>" +
@@ -183,6 +183,132 @@ class OnlinePassageHTMLTest {
         assertEquals(1, passage.verses.size)
         assertEquals("In the beginning.", passage.verses[0].text)
         assertFalse(passage.verses[0].text.contains("Heading"))
+    }
+
+    /** John 1:5 and 1:6 with [middle] between them, the way a heading sits in a chapter. */
+    private fun betweenVerses(middle: String) = APIBiblePassageHTML.parse(
+        """<p class="p"><span data-number="5" data-sid="JHN 1:5" class="v">5</span>Verse five.</p>""" + middle +
+            """<p class="p"><span data-number="6" data-sid="JHN 1:6" class="v">6</span>Verse six.</p>""",
+        chapter(BookID.JOHN, 1),
+    )
+
+    /**
+     * Every USFM 3 paragraph marker whose words are not verse text, at every level. None of them may
+     * reach a verse, which is what gets selected, copied, shared, searched and read aloud.
+     */
+    @Test fun apiBibleHeadingMarkersNeverReachAVerse() {
+        for ((marker, kind) in listOf(
+            "s" to "s1", "s1" to "s1", "s2" to "s2", "s3" to "s2", "s4" to "s2", "s5" to "s2", "ss" to "s2", "sp" to "s2",
+            "ms" to "ms", "ms1" to "ms", "ms2" to "ms", "ms3" to "ms", "ms4" to "ms",
+            "mr" to "r", "sr" to "r", "r" to "r", "rq" to "r", "qa" to "qa",
+            "d" to "d", "cd" to "d", "lit" to "d", "iex" to "d", "sd" to "b", "sd1" to "b", "sd2" to "b",
+        )) {
+            val passage = betweenVerses("<p class=\"$marker\">Not Scripture</p>")
+            assertEquals(marker, listOf("Verse five.", "Verse six."), passage.verses.map { it.text })
+            assertEquals(marker, listOf("p", kind, "p"), passage.blocks.map { it.kind.code })
+        }
+    }
+
+    /** Titles the reader already shows, and the book's introduction, are left out altogether. */
+    @Test fun apiBibleTitlesAndIntroductionsAreLeftOut() {
+        for (marker in listOf(
+            "mt", "mt1", "mt4", "mte", "mte3", "c", "cl", "cp", "h", "h1", "toc1", "toca2", "rem", "sts",
+            "imt", "imt1", "imte", "is", "is2", "ip", "ipi", "im", "imq", "iq1", "ib", "ili2", "iot", "io1", "ie",
+        )) {
+            val passage = betweenVerses("<p class=\"$marker\">Not Scripture</p>")
+            assertEquals(marker, listOf("Verse five.", "Verse six."), passage.verses.map { it.text })
+            assertEquals(marker, listOf(Kind.PARAGRAPH, Kind.PARAGRAPH), passage.blocks.map { it.kind })
+        }
+    }
+
+    /**
+     * The other half of the rule: markers that do carry verse text keep it, whatever their level, and
+     * so does a marker nobody has heard of.
+     */
+    @Test fun apiBibleTextMarkersKeepTheirVerse() {
+        for ((marker, kind) in listOf(
+            "p" to "p", "po" to "p", "pr" to "p", "cls" to "p", "lh" to "p", "lf" to "p", "zz" to "p",
+            "m" to "m", "nb" to "m", "pc" to "pc", "qc" to "pc", "qr" to "qr", "qd" to "qr",
+            "pi" to "pmo", "pi3" to "pmo", "mi" to "pmo", "pm" to "pmo", "pmo" to "pmo", "pmc" to "pmo", "pmr" to "pmo",
+            "q" to "q1", "q1" to "q1", "q2" to "q2", "q4" to "q2", "qm" to "q1", "qm3" to "q2",
+            "li" to "li1", "li1" to "li1", "li4" to "li2", "lim" to "li1", "lim2" to "li2", "ph1" to "li1",
+        )) {
+            val passage = betweenVerses("<p class=\"$marker\" data-vid=\"JHN 1:5\">And more of it.</p>")
+            assertEquals(marker, listOf("Verse five. And more of it.", "Verse six."), passage.verses.map { it.text })
+            assertEquals(marker, listOf("p", kind, "p"), passage.blocks.map { it.kind.code })
+        }
+    }
+
+    /** API.Bible's stylesheet describes its headings as `h2` to `h5`; the class says what they are. */
+    @Test fun apiBibleHeadingTagsAreHeadings() {
+        val passage = betweenVerses("""<h3 class="s">A Heading</h3><h5 class="r">(Genesis 1:1)</h5><h4>Another</h4>""")
+        assertEquals(listOf("Verse five.", "Verse six."), passage.verses.map { it.text })
+        assertEquals(
+            listOf(Kind.PARAGRAPH, Kind.HEADING, Kind.PARALLEL, Kind.HEADING, Kind.PARAGRAPH), passage.blocks.map { it.kind },
+        )
+    }
+
+    /** A heading can stand in the middle of a verse, and may carry that verse's id itself. */
+    @Test fun apiBibleAVerseGoesOnAfterAHeading() {
+        for (vid in listOf(" data-vid=\"JHN 1:5\"", "")) {
+            val passage = betweenVerses(
+                "<p class=\"s\"$vid>A <span class=\"nd\">Lord</span>ly Heading</p><p class=\"p\"$vid>And more of it.</p>",
+            )
+            assertEquals(listOf("Verse five. And more of it.", "Verse six."), passage.verses.map { it.text })
+            assertEquals(listOf("A Lordly Heading"), passage.blocks.mapNotNull { it.text })
+            assertEquals(listOf(true, false, true), passage.blocks.flatMap { it.fragments }.map { it.numbered })
+        }
+    }
+
+    /**
+     * A table has no paragraph of its own. Right after a heading, its verses used to be taken for more
+     * of the heading, and were lost.
+     */
+    @Test fun apiBibleATableAfterAHeadingKeepsItsVerses() {
+        val passage = APIBiblePassageHTML.parse(
+            """<p class="s1">The Offerings</p><table><tbody>""" +
+                """<tr><td class="th1">Day</td><td class="thr2">Leader</td></tr>""" +
+                """<tr><td class="tc1"><span data-number="12" data-sid="NUM 7:12" class="v">12</span>First</td><td class="tcr2">Nahshon</td></tr>""" +
+                """<tr><td class="tc1"><span data-number="18" data-sid="NUM 7:18" class="v">18</span>Second</td><td class="tcr2">Nethanel</td></tr>""" +
+                """</tbody></table>""",
+            chapter(BookID.NUMBERS, 7),
+        )
+        assertEquals(listOf(12, 18), passage.verses.map { it.ref.verse })
+        assertEquals(listOf("First Nahshon", "Second Nethanel"), passage.verses.map { it.text })
+        assertEquals(listOf(Kind.HEADING, Kind.PARALLEL, Kind.LIST1, Kind.LIST1), passage.blocks.map { it.kind })
+        assertEquals(listOf("The Offerings", "Day Leader"), passage.blocks.mapNotNull { it.text })
+    }
+
+    /** A verse number always means scripture, even in a paragraph marked as something else. */
+    @Test fun apiBibleAVerseInsideAHeadingIsStillAVerse() {
+        for (marker in listOf("s1", "r", "mt1", "ip", "sd")) {
+            val passage = betweenVerses(
+                """<p class="$marker">Words <span data-number="5" data-sid="JHN 1:5" class="v">5</span>More of five.</p>""",
+            )
+            assertEquals(marker, listOf("Verse five. More of five.", "Verse six."), passage.verses.map { it.text })
+        }
+    }
+
+    /** Bibles numbered as in Hebrew count a psalm's superscription as its first verse or two. */
+    @Test fun apiBibleAPsalmTitleThatIsAVerseIsNotLost() {
+        val hebrew = APIBiblePassageHTML.parse(
+            """<p class="d"><span data-number="1" data-sid="PSA 51:1" class="v">1</span>Ein Psalm Davids, """ +
+                """<span data-number="2" data-sid="PSA 51:2" class="v">2</span>als Nathan kam.</p>""" +
+                """<p class="q1"><span data-number="3" data-sid="PSA 51:3" class="v">3</span>Sei mir gnädig.</p>""",
+            chapter(BookID.PSALMS, 51),
+        )
+        assertEquals(listOf("Ein Psalm Davids,", "als Nathan kam.", "Sei mir gnädig."), hebrew.verses.map { it.text })
+        assertEquals(listOf(Kind.TITLE, Kind.CONTINUATION, Kind.POETRY1), hebrew.blocks.map { it.kind })
+
+        // Where the verse goes on below its title, the title is only the superscription, and the
+        // number it didn't print moves to the verse's first line.
+        val english = APIBiblePassageHTML.parse(
+            """<p class="d"><span data-number="1" data-sid="PSA 23:1" class="v">1</span>A psalm of David.</p>""" +
+                """<p class="q1" data-vid="PSA 23:1">The first line,</p><p class="q2" data-vid="PSA 23:1">and the second.</p>""",
+            chapter(BookID.PSALMS, 23),
+        )
+        assertEquals(listOf("The first line, and the second."), english.verses.map { it.text })
+        assertEquals(listOf(false, true, false), english.blocks.flatMap { it.fragments }.map { it.numbered })
     }
 
     // ---- The real responses ----

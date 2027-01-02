@@ -365,8 +365,9 @@ public final class OnlineChapterCache: @unchecked Sendable {
     /// Bumped whenever text written into the cache would come out differently. See `isUsable`.
     /// "4": headings carry their words (they were written as `"t":""`), and red spans ending in
     /// whitespace are no longer dropped. "5": API.Bible's unnumbered markers (`s`, `q`…) are read
-    /// as headings and poetry, not as verse text.
-    static let textFormatVersion = "5"
+    /// as headings and poetry, not as verse text. "6": so is every other USFM heading, and a table
+    /// after a heading keeps its verses.
+    static let textFormatVersion = "6"
 
 
     private func create() throws {
