@@ -294,6 +294,36 @@ import Testing
         #expect(english.blocks.flatMap(\.fragments).map(\.numbered) == [false, true, false])
     }
 
+    /// The words of Jesus run on after an italic or small-capital word inside them. A closing tag
+    /// used to end every open style at once, so the rest of the sentence lost its red.
+    @Test func apiBibleRedLettersRunOnPastANestedStyle() throws {
+        let passage = APIBiblePassageHTML.parse("""
+        <p class="p"><span class="wj"><span data-number="6" data-sid="JHN 14:6" class="v">6</span>\
+        I <span class="add">am</span> the <span class="nd">Lord</span> of it,</span> he said.</p>
+        """, in: ChapterRef(.john, 14))
+        let verse = try #require(passage.verses.first)
+        #expect(verse.text == "I am the Lord of it, he said.")
+        #expect(verse.red.count == 1)
+        let range = try #require(Range(verse.red.first ?? NSRange(), in: verse.text))
+        #expect(String(verse.text[range]) == "I am the Lord of it,")
+        let spans = passage.blocks.flatMap(\.fragments).flatMap(\.spans)
+        #expect(spans.filter { $0.style == .supplied }.map(\.length) == [2])
+        #expect(spans.filter { $0.style == .smallCaps }.map(\.length) == [4])
+    }
+
+    /// Verses printed together carry a range. It was read as no number at all, and the whole range
+    /// became part of the verse before it.
+    @Test(arguments: [#"data-number="6-7" data-sid="JHN 1:6-7""#, #"data-sid="JHN 1:6-7""#])
+    func apiBibleVersesPrintedTogetherAreNotTheVerseBefore(attributes: String) {
+        let passage = APIBiblePassageHTML.parse("""
+        <p class="p"><span data-number="5" data-sid="JHN 1:5" class="v">5</span>Verse five. \
+        <span \(attributes) class="v">6-7</span>Six and seven. \
+        <span data-number="8" data-sid="JHN 1:8" class="v">8</span>Verse eight.</p>
+        """, in: ChapterRef(.john, 1))
+        #expect(passage.verses.map(\.ref.verse) == [5, 6, 8])
+        #expect(passage.verses.map(\.text) == ["Verse five.", "Six and seven.", "Verse eight."])
+    }
+
     // MARK: The real responses
 
     /// Captured from both services and kept outside the repository, because they are licensed

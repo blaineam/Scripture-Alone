@@ -467,6 +467,9 @@ object APIBiblePassageHTML {
         var suppressText = false
         var skipping = false // inside a paragraph that isn't scripture
         var inHeaderCells = false // a table row's column headings
+        // What each open `<span>` is doing, innermost last. They nest: the words of Jesus run on after
+        // an italic word inside them, so a closing tag ends only the span it belongs to.
+        val open = mutableListOf<Span>()
 
         for (token in PassageHTML.scan(html)) {
             when (token) {
@@ -505,7 +508,8 @@ object APIBiblePassageHTML {
                             builder.append(" ")
                         }
                         token.tag == "span" && "v" in classes -> {
-                            val number = token.attributes["data-number"]?.let(SwiftText::int)
+                            open += Span.VerseNumber
+                            val number = token.attributes["data-number"]?.let(::leadingNumber)
                                 ?: token.attributes["data-sid"]?.let(::verseNumber)
                             if (skipping) {
                                 // Whatever the paragraph was called, a verse number in it means scripture.
@@ -515,10 +519,16 @@ object APIBiblePassageHTML {
                             if (number != null) builder.startVerse(number)
                             suppressText = true // the span's text is the number itself
                         }
-                        token.tag == "span" && "wj" in classes -> builder.openStyle(ChapterLayout.Span.Style.WORDS_OF_CHRIST)
-                        token.tag == "span" && "nd" in classes -> builder.openStyle(ChapterLayout.Span.Style.SMALL_CAPS)
-                        token.tag == "span" && ("add" in classes || "it" in classes) ->
-                            builder.openStyle(ChapterLayout.Span.Style.SUPPLIED)
+                        token.tag == "span" -> {
+                            val style = when {
+                                "wj" in classes -> ChapterLayout.Span.Style.WORDS_OF_CHRIST
+                                "nd" in classes -> ChapterLayout.Span.Style.SMALL_CAPS
+                                "add" in classes || "it" in classes -> ChapterLayout.Span.Style.SUPPLIED
+                                else -> null
+                            }
+                            style?.let(builder::openStyle)
+                            open += if (style != null) Span.Styled(style) else Span.Plain
+                        }
                         else -> Unit
                     }
                 }
@@ -527,17 +537,22 @@ object APIBiblePassageHTML {
                         builder.endBlock()
                         skipping = false
                     }
-                    "span" -> {
-                        builder.closeStyle(ChapterLayout.Span.Style.WORDS_OF_CHRIST)
-                        builder.closeStyle(ChapterLayout.Span.Style.SMALL_CAPS)
-                        builder.closeStyle(ChapterLayout.Span.Style.SUPPLIED)
-                        suppressText = false
+                    "span" -> when (val span = open.removeLastOrNull()) {
+                        is Span.Styled -> builder.closeStyle(span.style)
+                        Span.VerseNumber -> suppressText = false
+                        Span.Plain, null -> Unit
                     }
                 }
                 is PassageHTML.Token.Text -> if (!suppressText && !skipping) builder.append(token.text)
             }
         }
         return builder.finish()
+    }
+
+    private sealed interface Span {
+        data object VerseNumber : Span
+        data class Styled(val style: ChapterLayout.Span.Style) : Span
+        data object Plain : Span
     }
 
     private val paragraphTags = setOf("p", "h1", "h2", "h3", "h4", "h5", "h6")
@@ -580,7 +595,10 @@ object APIBiblePassageHTML {
         }
     }
 
-    /** "PSA 23:1" → 1. */
-    internal fun verseNumber(sid: String): Int? =
-        SwiftText.split(sid, ':').lastOrNull()?.let { SwiftText.int(it.trim(SwiftText::isHorizontalWhitespace)) }
+    /** "PSA 23:1" → 1, and "JHN 1:6-7" → 6. */
+    internal fun verseNumber(sid: String): Int? = SwiftText.split(sid, ':').lastOrNull()?.let(::leadingNumber)
+
+    /** "6" → 6. Verses printed together ("6-7") are filed under the first, as in the bundled Bibles. */
+    internal fun leadingNumber(text: String): Int? =
+        SwiftText.int(text.trim(SwiftText::isHorizontalWhitespace).takeWhile { it in '0'..'9' })
 }

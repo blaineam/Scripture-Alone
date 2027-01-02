@@ -2,6 +2,7 @@ package com.blainemiller.scripturealone.data.online
 
 import com.blainemiller.scripturealone.data.VerseRef
 import com.blainemiller.scripturealone.data.canon.BookID
+import com.blainemiller.scripturealone.data.layout.ChapterLayout
 import com.blainemiller.scripturealone.data.layout.ChapterLayout.Kind
 import com.blainemiller.scripturealone.data.sabible.ChapterRef
 import org.junit.Assert.assertEquals
@@ -309,6 +310,41 @@ class OnlinePassageHTMLTest {
         )
         assertEquals(listOf("The first line, and the second."), english.verses.map { it.text })
         assertEquals(listOf(false, true, false), english.blocks.flatMap { it.fragments }.map { it.numbered })
+    }
+
+    /**
+     * The words of Jesus run on after an italic or small-capital word inside them. A closing tag used to
+     * end every open style at once, so the rest of the sentence lost its red.
+     */
+    @Test fun apiBibleRedLettersRunOnPastANestedStyle() {
+        val passage = APIBiblePassageHTML.parse(
+            """<p class="p"><span class="wj"><span data-number="6" data-sid="JHN 14:6" class="v">6</span>""" +
+                """I <span class="add">am</span> the <span class="nd">Lord</span> of it,</span> he said.</p>""",
+            chapter(BookID.JOHN, 14),
+        )
+        val verse = passage.verses.first()
+        assertEquals("I am the Lord of it, he said.", verse.text)
+        assertEquals(listOf("I am the Lord of it,"), verse.red.map { it.substring(verse.text) })
+        val spans = passage.blocks.flatMap { it.fragments }.flatMap { it.spans }
+        assertEquals(listOf(2), spans.filter { it.style == ChapterLayout.Span.Style.SUPPLIED }.map { it.length })
+        assertEquals(listOf(4), spans.filter { it.style == ChapterLayout.Span.Style.SMALL_CAPS }.map { it.length })
+    }
+
+    /**
+     * Verses printed together carry a range. It was read as no number at all, and the whole range became
+     * part of the verse before it.
+     */
+    @Test fun apiBibleVersesPrintedTogetherAreNotTheVerseBefore() {
+        for (attributes in listOf("""data-number="6-7" data-sid="JHN 1:6-7"""", """data-sid="JHN 1:6-7"""")) {
+            val passage = APIBiblePassageHTML.parse(
+                """<p class="p"><span data-number="5" data-sid="JHN 1:5" class="v">5</span>Verse five. """ +
+                    """<span $attributes class="v">6-7</span>Six and seven. """ +
+                    """<span data-number="8" data-sid="JHN 1:8" class="v">8</span>Verse eight.</p>""",
+                chapter(BookID.JOHN, 1),
+            )
+            assertEquals(listOf(5, 6, 8), passage.verses.map { it.ref.verse })
+            assertEquals(listOf("Verse five.", "Six and seven.", "Verse eight."), passage.verses.map { it.text })
+        }
     }
 
     // ---- The real responses ----

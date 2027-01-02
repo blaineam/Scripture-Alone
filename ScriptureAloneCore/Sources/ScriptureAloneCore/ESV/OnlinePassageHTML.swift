@@ -395,6 +395,9 @@ public enum APIBiblePassageHTML {
         var suppressText = false
         var skipping = false                            // inside a paragraph that isn't scripture
         var inHeaderCells = false                       // a table row's column headings
+        // What each open `<span>` is doing, innermost last. They nest: the words of Jesus run on
+        // after an italic word inside them, so a closing tag ends only the span it belongs to.
+        var open: [Span] = []
 
         for token in PassageHTML.scan(html) {
             switch token {
@@ -429,7 +432,8 @@ public enum APIBiblePassageHTML {
                     inHeaderCells = header
                     builder.append(" ")
                 case "span" where classes.contains("v"):
-                    let number = attributes["data-number"].flatMap { Int($0) }
+                    open.append(.verseNumber)
+                    let number = attributes["data-number"].flatMap(leadingNumber(in:))
                         ?? attributes["data-sid"].flatMap(verseNumber(in:))
                     if skipping {
                         // Whatever the paragraph was called, a verse number in it means scripture.
@@ -438,12 +442,12 @@ public enum APIBiblePassageHTML {
                     }
                     if let number { builder.startVerse(number) }
                     suppressText = true                 // the span's text is the number itself
-                case "span" where classes.contains("wj"):
-                    builder.openStyle(.wordsOfChrist)
-                case "span" where classes.contains("nd"):
-                    builder.openStyle(.smallCaps)
-                case "span" where classes.contains("add") || classes.contains("it"):
-                    builder.openStyle(.supplied)
+                case "span":
+                    let style: StyledSpan.Style? = classes.contains("wj") ? .wordsOfChrist
+                        : classes.contains("nd") ? .smallCaps
+                        : classes.contains("add") || classes.contains("it") ? .supplied : nil
+                    if let style { builder.openStyle(style) }
+                    open.append(style.map(Span.styled) ?? .plain)
                 default:
                     break
                 }
@@ -453,10 +457,11 @@ public enum APIBiblePassageHTML {
                     builder.endBlock()
                     skipping = false
                 case "span":
-                    builder.closeStyle(.wordsOfChrist)
-                    builder.closeStyle(.smallCaps)
-                    builder.closeStyle(.supplied)
-                    suppressText = false
+                    switch open.popLast() {
+                    case .styled(let style): builder.closeStyle(style)
+                    case .verseNumber: suppressText = false
+                    case .plain, nil: break
+                    }
                 default: break
                 }
             case .text(let text):
@@ -466,6 +471,8 @@ public enum APIBiblePassageHTML {
         }
         return builder.finish()
     }
+
+    private enum Span { case verseNumber, styled(StyledSpan.Style), plain }
 
     /// The app's block kind for a USFM paragraph marker, or nil when its words are not part of the
     /// chapter: book titles, chapter labels, file bookkeeping and the book's introduction.
@@ -505,9 +512,14 @@ public enum APIBiblePassageHTML {
         }
     }
 
-    /// "PSA 23:1" → 1.
+    /// "PSA 23:1" → 1, and "JHN 1:6-7" → 6.
     static func verseNumber(in sid: String) -> Int? {
-        sid.split(separator: ":").last.flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        sid.split(separator: ":").last.flatMap { leadingNumber(in: String($0)) }
+    }
+
+    /// "6" → 6. Verses printed together ("6-7") are filed under the first, as in the bundled Bibles.
+    static func leadingNumber(in text: String) -> Int? {
+        Int(text.trimmingCharacters(in: .whitespaces).prefix { ("0"..."9").contains($0) })
     }
 }
 #endif
