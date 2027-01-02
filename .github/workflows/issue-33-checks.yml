@@ -1,0 +1,39 @@
+# Temporary: the Android suites for issue 33, on GitHub's Linux machines. Lives on ci/issue-33 only.
+name: issue 33 checks
+on:
+  push:
+    branches: [ci/issue-33]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: phone tests
+            tasks: ":app:testDebugUnitTest :app:coverageSummary -PcoverageFloors=app:64"
+          - name: watch and shared tests
+            tasks: ":wear:testDebugUnitTest :shared:test :wear:coverageSummary :shared:coverageSummary -PcoverageFloors=wear:68,shared:95"
+          - name: watch release build
+            tasks: ":wear:assembleRelease -PdebugSignedRelease"
+          - name: phone release bundle
+            tasks: ":app:bundleRelease"
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: platform-tools
+      - name: ${{ matrix.name }}
+        working-directory: android
+        run: ./gradlew --no-daemon --max-workers=4 ${{ matrix.tasks }}
+      - name: What failed
+        if: failure()
+        run: find android -path '*test-results*' -name '*.xml' -exec grep -lE '<(failure|error)' {} + | xargs -r grep -hE -A4 '<(testcase|failure|error)' | grep -B1 -A4 -E '<(failure|error)' | head -80
