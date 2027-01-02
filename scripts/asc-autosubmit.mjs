@@ -27,6 +27,9 @@
  *   5. Submit via reviewSubmissions. Already WAITING_FOR_REVIEW / IN_REVIEW with this version is
  *      success; an UNRESOLVED_ISSUES submission is reported, never silently reused.
  *
+ * An Android-only push, or an empty commit, starts no Xcode Cloud run by itself. If starting one by
+ * API also fails, push a change under scripts/: it starts a run and is iOS-equivalent to the tag.
+ *
  * THE NOTHING-TO-BUILD GUARD. ci_scripts/ci_post_clone.sh deliberately exits 1 when a commit only
  * touches android/, docs/, .claude/ or *.md — so a "FAILED" Xcode Cloud run can be a deliberate
  * skip, and its commit never gets a build. Two commits are iOS-EQUIVALENT when every path that
