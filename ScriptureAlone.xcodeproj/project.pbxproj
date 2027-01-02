@@ -242,6 +242,12 @@
 		F82AD3B909696EA9D7B25488 /* CloudKitSchemaBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C6704C1FC0BD7E01D01BF2 /* CloudKitSchemaBootstrap.swift */; };
 		F9E32F03863ED14301CFFE78 /* ScriptureAloneWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 9DB385840CA261E1F5B13852 /* ScriptureAloneWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		FB93765D699C580999B3D77B /* BibleMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC674A13A1153BB184FCEE35 /* BibleMapView.swift */; };
+		0282E91B720A7AA86CB867E2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 2A57DAC1FAA49D8E4BAABF6B /* PrivacyInfo.xcprivacy */; };
+		6F33F7C7EB8ACA62CFE3F336 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AB9A57D8DC6D0CF8D5E07C46 /* PrivacyInfo.xcprivacy */; };
+		3CC5580E31162501FF04A74B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A6B30CB9D548157A183408AC /* PrivacyInfo.xcprivacy */; };
+		10BB025797EF7886D86CAF4B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1E22B380E8E4BA1764AE009B /* PrivacyInfo.xcprivacy */; };
+		EAFCCA0E41EC3E6BCB2AF1B0 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A79C9266B999FA10EEF28E5F /* PrivacyInfo.xcprivacy */; };
+		A18C376A9E0C2E5179FDBA8C /* PrivacyManifestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDBEF922C42CF6D9E47A4DFD /* PrivacyManifestTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -550,6 +556,12 @@
 		FCA7C3E8E3AADBA0719A1ECC /* WatchReaderViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchReaderViews.swift; sourceTree = "<group>"; };
 		FCB141314818C7CBFC92D3DE /* ScriptureAloneTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ScriptureAloneTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FFDC602B8B9E073646DFD22B /* ShareStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareStyleTests.swift; sourceTree = "<group>"; };
+		2A57DAC1FAA49D8E4BAABF6B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AB9A57D8DC6D0CF8D5E07C46 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A6B30CB9D548157A183408AC /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1E22B380E8E4BA1764AE009B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A79C9266B999FA10EEF28E5F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EDBEF922C42CF6D9E47A4DFD /* PrivacyManifestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivacyManifestTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -730,6 +742,7 @@
 			children = (
 				3274D3AB861FE25DAD44055B /* Localizable.xcstrings */,
 				58AB89103250BA15DA027F24 /* VerseComplication.swift */,
+				A79C9266B999FA10EEF28E5F /* PrivacyInfo.xcprivacy */,
 			);
 			path = ScriptureAloneWatchWidgets;
 			sourceTree = "<group>";
@@ -738,6 +751,7 @@
 			isa = PBXGroup;
 			children = (
 				5BFD2C7C16D59383BFC5175C /* AssetDownloader.swift */,
+				AB9A57D8DC6D0CF8D5E07C46 /* PrivacyInfo.xcprivacy */,
 			);
 			path = ScriptureAloneAssets;
 			sourceTree = "<group>";
@@ -781,6 +795,7 @@
 				FCA7C3E8E3AADBA0719A1ECC /* WatchReaderViews.swift */,
 				A366981F70F0236C453C9222 /* WatchTranslations.swift */,
 				F8336CBEF8FA208CEC7AB8F7 /* WatchVerseView.swift */,
+				1E22B380E8E4BA1764AE009B /* PrivacyInfo.xcprivacy */,
 			);
 			path = ScriptureAloneWatch;
 			sourceTree = "<group>";
@@ -984,6 +999,7 @@
 				16AF12A3C0ED58D26D26A632 /* VerseOfDayShared.swift */,
 				ADBA256A21A4BEDCD43E2742 /* VerseOfDayWidget.swift */,
 				BC0BEC0687ECE009ECE357AB /* VerseStyling.swift */,
+				A6B30CB9D548157A183408AC /* PrivacyInfo.xcprivacy */,
 			);
 			path = ScriptureAloneWidgets;
 			sourceTree = "<group>";
@@ -998,6 +1014,7 @@
 				F2782EC501EE1E4CC4BCE601 /* AppShortcuts.xcstrings */,
 				2EB1DC7B2FAE137B05102D93 /* Assets.xcassets */,
 				0A1AFE932B4592CED1A13EC4 /* Localizable.xcstrings */,
+				2A57DAC1FAA49D8E4BAABF6B /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -1136,6 +1153,7 @@
 				29EAC70E7875C773E86CA441 /* WatchLinkContextTests.swift */,
 				FAF14594E39F08EF8546FA78 /* WatchLinkKeysTests.swift */,
 				4294C13F087A597E5D481F5D /* WidgetTests.swift */,
+				EDBEF922C42CF6D9E47A4DFD /* PrivacyManifestTests.swift */,
 			);
 			path = ScriptureAloneTests;
 			sourceTree = "<group>";
@@ -1171,6 +1189,7 @@
 				B4BBCFB8530711FDCD6B6F17 /* Sources */,
 				545D61CC43104E1E650DB7EF /* Strip xattrs (codesign workaround) */,
 				FBD11D0B02DFD69EC95EA04D /* Frameworks */,
+				606412AD927ACE32BB10AC4A /* Resources */,
 			);
 			buildRules = (
 			);
@@ -1405,6 +1424,7 @@
 			files = (
 				625B5A8637D4AFCECAA069F8 /* DailyVerses.json in Resources */,
 				CABB1668FBF8A367CE9E01E8 /* Localizable.xcstrings in Resources */,
+				EAFCCA0E41EC3E6BCB2AF1B0 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1422,6 +1442,7 @@
 			files = (
 				6E867677D577ACAFA6CAA5F9 /* DailyVerses.json in Resources */,
 				6B540EFF06E34E6D0F55E3BF /* Localizable.xcstrings in Resources */,
+				3CC5580E31162501FF04A74B /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1437,6 +1458,7 @@
 				A493A9CD600AE2C5A3B8EB3E /* NASB2020-signing.pub in Resources */,
 				C6AA628420AD124CD829F8B1 /* NASB2020.sabible in Resources */,
 				F3C3C6382C634BDF289E4152 /* bundled-signing.pub in Resources */,
+				10BB025797EF7886D86CAF4B /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1459,6 +1481,15 @@
 				4D722DFA2B6FF41F37110A32 /* SpurgeonMorningEvening.json in Resources */,
 				871C67E0CE22AB0CC5DC791A /* Topics.sqlite in Resources */,
 				AEC5E4BE40E074C767038607 /* bundled-signing.pub in Resources */,
+				0282E91B720A7AA86CB867E2 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		606412AD927ACE32BB10AC4A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6F33F7C7EB8ACA62CFE3F336 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1866,6 +1897,7 @@
 				C7C15B37B6D3D66F052E7AA4 /* WatchLinkContextTests.swift in Sources */,
 				D3E32AB0E57DC141C5378337 /* WatchLinkKeysTests.swift in Sources */,
 				CBD5BF91CA46B325827760A3 /* WidgetTests.swift in Sources */,
+				A18C376A9E0C2E5179FDBA8C /* PrivacyManifestTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
