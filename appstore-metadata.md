@@ -64,7 +64,7 @@ nasb 2020,nasb 1995,kjv,asv,bsb,topical,anxiety,grief,comfort,commentary,devotio
 Now with the NASB 2020. Find what the Bible says about what you're going through and study offline with commentary, maps and timelines. No ads, no accounts.
 
 ## whats_new
-1.4.7 — Importing a keepsake Bible now refuses oversized or damaged files instead of running out of memory.
+1.4.9 — In online translations, section headings now look like headings and are no longer selected, copied or read aloud with the verse before them. The words of Jesus stay red to the end of the sentence. Chapters you have read are downloaded again once.
 
 ## review_notes
 Scripture Alone is an open-source Bible app (AGPL-3.0, https://github.com/blaineam/Scripture-Alone). No account or login is required for any feature, and the app reads offline from its first launch.

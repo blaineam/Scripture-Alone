@@ -53,5 +53,5 @@ Subrayados, notas y favoritos se quedan en tu dispositivo. Sin servidor ni cuent
 Hecha para ayudar a estudiar la Palabra de Dios y acercarse más a Cristo.
 
 ## release_notes
-1.4.8 — Corrige un cierre inesperado en algunos teléfonos cuyo almacén seguro de claves no podía volver a abrir la clave de una Biblia. Tu Biblia ya se abre en esos teléfonos.
+1.4.9 — En las traducciones en línea, los títulos de sección ahora se ven como títulos y ya no se seleccionan, copian ni leen en voz alta con el versículo anterior. Las palabras de Jesús siguen en rojo hasta el final de la frase. Los capítulos ya leídos se descargan de nuevo una vez.
 

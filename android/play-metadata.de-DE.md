@@ -53,5 +53,5 @@ Markierungen, Notizen und Favoriten bleiben auf deinem Gerät. Kein Server, kein
 Gebaut, um Menschen zu helfen, Gottes Wort zu studieren und Christus näherzukommen.
 
 ## release_notes
-1.4.8 — Behebt einen Absturz auf einigen Telefonen, deren sicherer Schlüsselspeicher den Schlüssel einer Bibel nicht wieder öffnen konnte. Auf diesen Telefonen öffnet sich Ihre Bibel nun.
+1.4.9 — In Online-Übersetzungen sehen Abschnittsüberschriften jetzt wie Überschriften aus und werden nicht mehr mit dem Vers davor ausgewählt, kopiert oder vorgelesen. Die Worte Jesu bleiben bis zum Satzende rot. Bereits gelesene Kapitel werden einmal neu geladen.
 

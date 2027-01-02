@@ -66,7 +66,7 @@ andacht,predigt,kommentar,themen,trost,angst,trauer,lutherbibel,elberfelder,kjv,
 Jetzt mit der NASB 2020. Finde, was die Bibel zu dem sagt, was dich bewegt, und studiere offline mit Kommentaren, Karten und Zeitleisten. Ohne Werbung, ohne Konto.
 
 ## whats_new
-1.4.7 — Beim Import einer Erinnerungs-Bibel werden zu große oder beschädigte Dateien jetzt abgelehnt, statt dass der Speicher ausgeht.
+1.4.9 — In Online-Übersetzungen sehen Abschnittsüberschriften jetzt wie Überschriften aus und werden nicht mehr mit dem Vers davor ausgewählt, kopiert oder vorgelesen. Die Worte Jesu bleiben bis zum Satzende rot. Bereits gelesene Kapitel werden einmal neu geladen.
 
 ## marketing_url
 https://wemiller.com/apps/scripture-alone/
